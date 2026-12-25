@@ -113,7 +113,7 @@ Two members build the Dispatcher, three build the Performer, and one builds the 
 
 Ahmed and Mohamed Attia connect the validation workflow to the Dispatcher. Abdelmonem, Mohamed Hussein and Emily integrate their three workflows in one Performer REFramework project. Search passes the candidate table to the shortlist workflow. Shortlist passes its workbook path and selected hotel to the invoice and email workflows. The three Performer members jointly wire queue intake, the room-count check before search, transaction status and the automatic retry. Salma runs the Reporter against the same queue.
 
-The [team task list](./README.md) is the shareable version of these assignments.
+The [team task list](./Team%20Task%20List.md) is the shareable version of these assignments.
 
 ## 4. Final check together
 
@@ -143,6 +143,6 @@ The rubric gives the Performer the largest individual scope weight (30%). For qu
 
 ## Sources
 
-- Course project brief, pages 1–6
-- Course starter workbook, Sheet1
+- [Project brief](./Project-brief-%28PDF%29.pdf), pages 1–6
+- [Starter workbook](./Sprint03_Starter/Input/TravellersRequests.xlsx), Sheet1
 - Instructor discussion as relayed by the team member, with four Booking.com screenshots showing results, the hotel address and the destination field
