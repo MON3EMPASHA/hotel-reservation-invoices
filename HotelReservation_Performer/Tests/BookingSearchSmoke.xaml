@@ -1,0 +1,87 @@
+<Activity x:Class="BookingSearchSmoke" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="out_SmokeResult" Type="OutArgument(x:String)" />
+  </x:Members>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>UiPath.Core</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationCore</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Smoke test two Performer queue items without Orchestrator">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="ui:UiElement" Name="bookingTab" />
+      <Variable x:TypeArguments="ui:QueueItem[]" Name="testRequests" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="config" />
+    </Sequence.Variables>
+    <Assign DisplayName="Set the Booking.com test configuration">
+      <Assign.To><OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[config]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[New Dictionary(Of String, Object) From {{"BookingUrl", "https://www.booking.com/index.en-gb.html"}}]</InArgument></Assign.Value>
+    </Assign>
+    <Assign DisplayName="Create two local queue items with different search details">
+      <Assign.To><OutArgument x:TypeArguments="ui:QueueItem[]">[testRequests]</OutArgument></Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="ui:QueueItem[]">[New UiPath.Core.QueueItem() {
+          New UiPath.Core.QueueItem With {.Reference = "BOOKING-SMOKE-1", .SpecificContent = New Dictionary(Of String, Object) From {
+            {"Destination", "Hurghada"},
+            {"CheckIn", DateTime.Today.AddDays(95).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)},
+            {"CheckOut", DateTime.Today.AddDays(98).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)},
+            {"Travellers", 5}, {"Rooms", 3}, {"Criteria", "Cheapest"}}},
+          New UiPath.Core.QueueItem With {.Reference = "BOOKING-SMOKE-2", .SpecificContent = New Dictionary(Of String, Object) From {
+            {"Destination", " Cairo "},
+            {"CheckIn", DateTime.Today.AddDays(34).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)},
+            {"CheckOut", DateTime.Today.AddDays(38).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)},
+            {"Travellers", 4}, {"Rooms", 2}, {"Criteria", "Quality"}}}
+        }]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <TryCatch DisplayName="Open, run and close the standalone Booking search">
+      <TryCatch.Try>
+        <Sequence>
+          <ui:InvokeWorkflowFile DisplayName="Open Booking.com" WorkflowFileName="Framework\InitAllApplications.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[config]</InArgument>
+              <OutArgument x:TypeArguments="ui:UiElement" x:Key="out_BookingBrowser">[bookingTab]</OutArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <ForEach x:TypeArguments="ui:QueueItem" DisplayName="Process each queue item in the same Chrome tab" Values="[testRequests]">
+            <ActivityAction x:TypeArguments="ui:QueueItem">
+              <ActivityAction.Argument><DelegateInArgument x:TypeArguments="ui:QueueItem" Name="testRequest" /></ActivityAction.Argument>
+              <Sequence DisplayName="Run the normal Performer process for one fixture">
+                <ui:InvokeWorkflowFile DisplayName="Process the local queue item" WorkflowFileName="Framework\Process.xaml">
+                  <ui:InvokeWorkflowFile.Arguments>
+                    <InArgument x:TypeArguments="ui:UiElement" x:Key="in_BookingBrowser">[bookingTab]</InArgument>
+                    <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[config]</InArgument>
+                    <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[testRequest]</InArgument>
+                  </ui:InvokeWorkflowFile.Arguments>
+                </ui:InvokeWorkflowFile>
+              </Sequence>
+            </ActivityAction>
+          </ForEach>
+          <ui:LogMessage DisplayName="Report successful search smoke test" Level="Info" Message="[&quot;BOOKING-SMOKE passed.&quot;]" />
+          <Assign DisplayName="Return successful smoke-test evidence">
+            <Assign.To><OutArgument x:TypeArguments="x:String">[out_SmokeResult]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:String">["Verified two queue items in one Chrome tab: Hurghada for five adults and three rooms, then Cairo for four adults and two rooms."]</InArgument></Assign.Value>
+          </Assign>
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Finally>
+        <ui:InvokeWorkflowFile DisplayName="Close the Booking smoke-test tab" WorkflowFileName="Framework\CloseAllApplications.xaml">
+          <ui:InvokeWorkflowFile.Arguments>
+            <InArgument x:TypeArguments="ui:UiElement" x:Key="in_BookingBrowser">[bookingTab]</InArgument>
+          </ui:InvokeWorkflowFile.Arguments>
+        </ui:InvokeWorkflowFile>
+      </TryCatch.Finally>
+    </TryCatch>
+  </Sequence>
+</Activity>

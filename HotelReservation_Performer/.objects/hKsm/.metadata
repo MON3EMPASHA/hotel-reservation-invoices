@@ -1,0 +1,12 @@
+﻿{
+  "Name": "Edge Booking.com  Official site  The best hotels, flights, car rentals & accommodatio",
+  "Type": "App",
+  "Id": "hKsmMTYiTEK3ZkfZV0HRrg",
+  "Reference": "i_OzDXzmNECdoVTXr3XPVw/hKsmMTYiTEK3ZkfZV0HRrg",
+  "Created": "2026-12-26T14:18:53.3582895Z",
+  "Updated": "2026-12-26T14:18:53.3582895Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=25.10.16.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=25.10.1.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

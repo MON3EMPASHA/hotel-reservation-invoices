@@ -73,7 +73,7 @@
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
     <ui:LogMessage DisplayName="Log message (Initialize applications)" sap:VirtualizedContainerService.HintSize="334,94.6666666666667" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Trace" Message="[&quot;Opening applications...&quot;]" />
-    <uix:NApplicationCard xmlns:uix="http://schemas.uipath.com/workflow/activities/uix" AttachMode="ByInstance" OpenMode="Always" CloseMode="Never" DisplayName="Open Booking.com in Edge" OutUiElement="[out_BookingBrowser]" ScopeGuid="d226bb6a-4911-445b-914b-98b483ac7179" Version="V2">
+    <uix:NApplicationCard xmlns:uix="http://schemas.uipath.com/workflow/activities/uix" AttachMode="ByInstance" OpenMode="Always" CloseMode="Never" WebDriverMode="Disabled" UserDataFolderMode="DefaultFolder" DisplayName="Open Booking.com in Chrome" OutUiElement="[out_BookingBrowser]" ScopeGuid="d226bb6a-4911-445b-914b-98b483ac7179" Version="V2">
       <uix:NApplicationCard.Body>
         <ActivityAction x:TypeArguments="x:Object">
           <ActivityAction.Argument>
@@ -85,7 +85,7 @@
         </ActivityAction>
       </uix:NApplicationCard.Body>
       <uix:NApplicationCard.TargetApp>
-        <uix:TargetApp BrowserType="Edge" Selector="&lt;html app='msedge.exe' /&gt;" Url="[CStr(in_Config(&quot;BookingUrl&quot;))]" Version="V1" />
+        <uix:TargetApp BrowserType="Chrome" Selector="&lt;html app='chrome.exe' /&gt;" Url="[CStr(in_Config(&quot;BookingUrl&quot;))]" Version="V1" />
       </uix:NApplicationCard.TargetApp>
     </uix:NApplicationCard>
   </Sequence>

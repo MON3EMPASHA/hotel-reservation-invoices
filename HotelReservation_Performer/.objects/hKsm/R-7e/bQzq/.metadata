@@ -1,0 +1,13 @@
+﻿{
+  "Name": "Edge Booking.com  Official site  The best hot",
+  "Type": "Screen",
+  "Id": "bQzqRSo0RUGnpn9IxQxgZQ",
+  "Reference": "i_OzDXzmNECdoVTXr3XPVw/bQzqRSo0RUGnpn9IxQxgZQ",
+  "ParentRef": "i_OzDXzmNECdoVTXr3XPVw/R-7esAEKekKvNR3DxeV22g",
+  "Created": "2026-12-26T14:18:54.017673Z",
+  "Updated": "2026-12-26T14:18:54.017673Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=25.10.16.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=25.10.1.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}
