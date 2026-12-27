@@ -1,10 +1,11 @@
-<Activity x:Class="BookingSearchSmoke" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Activity x:Class="BookingSearchSmoke" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:d="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
     <x:Property Name="out_SmokeResult" Type="OutArgument(x:String)" />
   </x:Members>
   <TextExpression.NamespacesForImplementation>
     <sco:Collection x:TypeArguments="x:String">
       <x:String>System</x:String>
+      <x:String>System.Linq</x:String>
       <x:String>Microsoft.VisualBasic</x:String>
       <x:String>UiPath.Core</x:String>
     </sco:Collection>
@@ -13,6 +14,8 @@
     <sco:Collection x:TypeArguments="AssemblyReference">
       <AssemblyReference>System.Activities</AssemblyReference>
       <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
       <AssemblyReference>UiPath.System.Activities</AssemblyReference>
       <AssemblyReference>UiPath.UIAutomationCore</AssemblyReference>
       <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
@@ -23,6 +26,7 @@
       <Variable x:TypeArguments="ui:UiElement" Name="bookingTab" />
       <Variable x:TypeArguments="ui:QueueItem[]" Name="testRequests" />
       <Variable x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="config" />
+      <Variable x:TypeArguments="d:DataTable" Name="dt_Candidates" />
     </Sequence.Variables>
     <Assign DisplayName="Set the Booking.com test configuration">
       <Assign.To><OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[config]</OutArgument></Assign.To>
@@ -63,15 +67,31 @@
                     <InArgument x:TypeArguments="ui:UiElement" x:Key="in_BookingBrowser">[bookingTab]</InArgument>
                     <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[config]</InArgument>
                     <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[testRequest]</InArgument>
+                    <OutArgument x:TypeArguments="d:DataTable" x:Key="out_Candidates">[dt_Candidates]</OutArgument>
                   </ui:InvokeWorkflowFile.Arguments>
                 </ui:InvokeWorkflowFile>
+                <If DisplayName="Verify the extraction handoff for this city" Condition="[dt_Candidates Is Nothing OrElse dt_Candidates.Rows.Count &lt;&gt; 20 OrElse Not dt_Candidates.Columns.Cast(Of System.Data.DataColumn)().Select(Function(column) column.ColumnName &amp; &quot;:&quot; &amp; column.DataType.Name).SequenceEqual(New String() {&quot;HotelName:String&quot;, &quot;PriceEGP:Decimal&quot;, &quot;ReviewScore:Decimal&quot;, &quot;ReviewCount:Int32&quot;, &quot;HotelUrl:String&quot;}) OrElse dt_Candidates.Rows.Cast(Of System.Data.DataRow)().Any(Function(row) row.IsNull(&quot;ReviewScore&quot;) OrElse row.IsNull(&quot;HotelUrl&quot;))]">
+                  <If.Then>
+                    <Sequence DisplayName="Report a candidate contract regression">
+                      <Throw DisplayName="Report the mismatched candidate handoff" Exception="[New InvalidOperationException(&quot;[&quot; &amp; testRequest.Reference &amp; &quot;] Expected 20 rated Booking hotels and the agreed typed candidate table.&quot;)]" />
+                    </Sequence>
+                  </If.Then>
+                </If>
+                <If DisplayName="Verify both uniqueness and usable shortlist data" Condition="[dt_Candidates.Rows.Cast(Of System.Data.DataRow)().Select(Function(row) New Uri(CStr(row(&quot;HotelUrl&quot;))).AbsolutePath).Distinct(StringComparer.OrdinalIgnoreCase).Count() &lt;&gt; 20 OrElse dt_Candidates.Rows.Cast(Of System.Data.DataRow)().Count(Function(row) Not row.IsNull(&quot;HotelName&quot;) AndAlso Not row.IsNull(&quot;PriceEGP&quot;) AndAlso Not row.IsNull(&quot;ReviewCount&quot;)) &lt; 3]">
+                  <If.Then>
+                    <Sequence DisplayName="Report duplicates or missing live fields">
+                      <Throw DisplayName="Report unusable live candidate data" Exception="[New InvalidOperationException(&quot;[&quot; &amp; testRequest.Reference &amp; &quot;] Expected distinct hotel links and at least three hotels with complete shortlist data.&quot;)]" />
+                    </Sequence>
+                  </If.Then>
+                </If>
+                <ui:LogMessage DisplayName="Report the verified candidate handoff" Level="Info" Message="[testRequest.Reference &amp; &quot; returned 20 unique rated hotels with the agreed schema and at least three complete candidates.&quot;]" />
               </Sequence>
             </ActivityAction>
           </ForEach>
           <ui:LogMessage DisplayName="Report successful search smoke test" Level="Info" Message="[&quot;BOOKING-SMOKE passed.&quot;]" />
           <Assign DisplayName="Return successful smoke-test evidence">
             <Assign.To><OutArgument x:TypeArguments="x:String">[out_SmokeResult]</OutArgument></Assign.To>
-            <Assign.Value><InArgument x:TypeArguments="x:String">["Verified two queue items in one Chrome tab: Hurghada for five adults and three rooms, then Cairo for four adults and two rooms."]</InArgument></Assign.Value>
+            <Assign.Value><InArgument x:TypeArguments="x:String">["Verified 20 rated candidates per queue item in one Chrome tab: Hurghada Cheapest, then Cairo Quality."]</InArgument></Assign.Value>
           </Assign>
         </Sequence>
       </TryCatch.Try>

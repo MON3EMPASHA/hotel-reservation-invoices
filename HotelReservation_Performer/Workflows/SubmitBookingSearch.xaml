@@ -113,7 +113,7 @@
       <x:Boolean x:Key="ShouldExpandAll">True</x:Boolean>
     </scg:Dictionary>
   </sap:WorkflowViewStateService.ViewState>
-  <Sequence sap2010:Annotation.AnnotationText="Selects the requested destination, dates and occupancy on the supplied Booking.com tab. Checks the submitted results before returning the same tab to the caller." DisplayName="Submit Booking Search" sap:VirtualizedContainerService.HintSize="916.4000000000001,7304" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Submits one prepared request in the open Booking.com tab. Selects the city, sets dates via SelectStayDates.xaml, and enters adults, zero children, and rooms. After Search, verifies the city, dates, and occupancy. Retries once if Booking changes the city and leaves the tab on verified results." DisplayName="Submit Booking Search" sap:VirtualizedContainerService.HintSize="916.4000000000001,7348.8" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="x:Int32" Name="attempt" />
       <Variable x:TypeArguments="x:Boolean" Name="destinationVerified" />
@@ -121,6 +121,7 @@
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+        <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
     <uix:NApplicationCard AttachMode="ByInstance" CloseMode="Never" DisplayName="Use the Performer Booking.com tab" HealingAgentBehavior="Job" sap:VirtualizedContainerService.HintSize="891.2,7280.8" sap2010:WorkflowViewState.IdRef="NApplicationCard_1" InUiElement="[in_BookingBrowser]" InteractionMode="Simulate" OpenMode="Never" ScopeGuid="d05ee434-14c7-472e-8795-c4bccaeefe1a" Version="V2" WebDriverMode="Disabled">

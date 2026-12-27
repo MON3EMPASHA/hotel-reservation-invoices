@@ -1,0 +1,153 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Workflows_ExtractCandidates" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:sd1="clr-namespace:System.Drawing;assembly=System.Drawing.Common" xmlns:sd2="clr-namespace:System.Drawing;assembly=System.Drawing.Primitives" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:uix="http://schemas.uipath.com/workflow/activities/uix" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_BookingBrowser" Type="InArgument(ui:UiElement)" />
+    <x:Property Name="in_RequestId" Type="InArgument(x:String)" />
+    <x:Property Name="in_Criteria" Type="InArgument(x:String)" />
+    <x:Property Name="out_Candidates" Type="OutArgument(sd:DataTable)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Text.Json</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Activities.Statements</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Text.Json</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationCore</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationNext.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>UiPath.Studio.Constants</AssemblyReference>
+      <AssemblyReference>UiPath.Workflow</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Collections.NonGeneric</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Apply the queued criterion on the verified Booking.com results page. Return the first 20 distinct rated hotels in site order, or fewer at a confirmed end. Preserve missing shortlist fields as database nulls." DisplayName="Extract Booking.com candidates" sap:VirtualizedContainerService.HintSize="916.4000000000001,1930.4" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:Int32" Default="20" Name="sampleSize" />
+      <Variable x:TypeArguments="x:String" Name="scriptSource" />
+      <Variable x:TypeArguments="x:String" Name="browserResponse" />
+      <Variable x:TypeArguments="x:String" Default="wait" Name="lastStatus" />
+      <Variable x:TypeArguments="x:String" Default="Waiting for Booking results." Name="lastMessage" />
+      <Variable x:TypeArguments="scg:HashSet(x:String)" Default="[New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)]" Name="seen" />
+      <Variable x:TypeArguments="s:DateTime" Name="scanStarted" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:BuildDataTable DataTable="[out_Candidates]" DisplayName="Create the typed shortlist handoff table" sap2010:WorkflowViewState.IdRef="BuildDataTable_1" TableInfo="&lt;NewDataSet&gt;&#xD;&#xA;  &lt;xs:schema id=&quot;NewDataSet&quot; xmlns=&quot;&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:msdata=&quot;urn:schemas-microsoft-com:xml-msdata&quot;&gt;&#xD;&#xA;    &lt;xs:element name=&quot;NewDataSet&quot; msdata:IsDataSet=&quot;true&quot; msdata:MainDataTable=&quot;Candidates&quot; msdata:UseCurrentLocale=&quot;true&quot;&gt;&#xD;&#xA;      &lt;xs:complexType&gt;&#xD;&#xA;        &lt;xs:choice minOccurs=&quot;0&quot; maxOccurs=&quot;unbounded&quot;&gt;&#xD;&#xA;          &lt;xs:element name=&quot;Candidates&quot;&gt;&#xD;&#xA;            &lt;xs:complexType&gt;&#xD;&#xA;              &lt;xs:sequence&gt;&#xD;&#xA;                &lt;xs:element name=&quot;HotelName&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;PriceEGP&quot; type=&quot;xs:decimal&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;ReviewScore&quot; type=&quot;xs:decimal&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;ReviewCount&quot; type=&quot;xs:int&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;HotelUrl&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;              &lt;/xs:sequence&gt;&#xD;&#xA;            &lt;/xs:complexType&gt;&#xD;&#xA;          &lt;/xs:element&gt;&#xD;&#xA;        &lt;/xs:choice&gt;&#xD;&#xA;      &lt;/xs:complexType&gt;&#xD;&#xA;    &lt;/xs:element&gt;&#xD;&#xA;  &lt;/xs:schema&gt;&#xD;&#xA;&lt;/NewDataSet&gt;" />
+    <Assign DisplayName="Read the Booking page reader" sap:VirtualizedContainerService.HintSize="729.6,174.4" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[scriptSource]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[System.IO.File.ReadAllText(System.IO.Path.Combine("Workflows", "ReadBookingCandidates.js"))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Start the extraction deadline" sap:VirtualizedContainerService.HintSize="729.6,174.4" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="s:DateTime">[scanStarted]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="s:DateTime">[DateTime.UtcNow]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <uix:NApplicationCard AttachMode="ByInstance" CloseMode="Never" DisplayName="Use the verified Booking.com results tab" HealingAgentBehavior="Job" sap:VirtualizedContainerService.HintSize="729.6,815.2" sap2010:WorkflowViewState.IdRef="NApplicationCard_1" InUiElement="[in_BookingBrowser]" InteractionMode="Simulate" OpenMode="Never" ScopeGuid="f54aeb06-bce4-4db4-a0b9-9de531655455" Version="V2" WebDriverMode="Disabled">
+      <uix:NApplicationCard.Body>
+        <ActivityAction x:TypeArguments="x:Object">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:Object" Name="WSSessionData" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Collect results in Booking's displayed order" sap:VirtualizedContainerService.HintSize="728,684.8" sap2010:WorkflowViewState.IdRef="Sequence_3">
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+            <While DisplayName="Collect until 20 hotels or a confirmed end" sap:VirtualizedContainerService.HintSize="694.4,624.8" sap2010:WorkflowViewState.IdRef="While_1" Condition="[out_Candidates.Rows.Count &lt; sampleSize AndAlso lastStatus &lt;&gt; &quot;end&quot; AndAlso (DateTime.UtcNow - scanStarted).TotalSeconds &lt; 90]">
+              <Sequence DisplayName="Read and merge one pass of results" sap:VirtualizedContainerService.HintSize="649.6,442.4" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                <sap:WorkflowViewStateService.ViewState>
+                  <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+                  </scg:Dictionary>
+                </sap:WorkflowViewStateService.ViewState>
+                <uix:NInjectJsScript DelayAfter="1" DisplayName="Apply the requested sort or read the loaded hotel cards" sap:VirtualizedContainerService.HintSize="616,194.4" sap2010:WorkflowViewState.IdRef="NInjectJsScript_1" InputParameter="[System.Text.Json.JsonSerializer.Serialize(Of Dictionary(Of String, Object))(New Dictionary(Of String, Object) From {{&quot;criteria&quot;, in_Criteria}, {&quot;seen&quot;, seen.ToArray()}, {&quot;remaining&quot;, sampleSize - out_Candidates.Rows.Count}})]" ScopeIdentifier="f54aeb06-bce4-4db4-a0b9-9de531655455" ScriptCode="[scriptSource]" Timeout="10" Version="V5">
+                  <uix:NInjectJsScript.ScriptOutput>
+                    <OutArgument x:TypeArguments="x:String">[browserResponse]</OutArgument>
+                  </uix:NInjectJsScript.ScriptOutput>
+                  <uix:NInjectJsScript.Target>
+                    <uix:TargetAnchorable DesignTimeRectangle="0, 0, 0, 0" FullSelectorArgument="&lt;webctrl tag='H1' css-selector='h1[aria-label^=&quot;Search results updated.&quot;]' /&gt;" Guid="8d3ac5e0-8688-4e96-9ec2-5c6531f18cab" InformativeScreenshot="0fd9cc6c323233bd268cded050891bf7.png" ScopeSelectorArgument="&lt;html app='chrome.exe' url='https://www.booking.com/*' /&gt;" SearchSteps="Selector" Version="V4" />
+                  </uix:NInjectJsScript.Target>
+                </uix:NInjectJsScript>
+                <ui:InvokeCode sap2010:Annotation.AnnotationText="Reads the browser response and appends new rated hotels to out_Candidates in Booking’s order. Skips duplicate hotel links and stops at 20. Missing optional values stay DBNull for the shortlist. Returns the scan status to the loop and raises a system exception if the browser reports an error." ContinueOnError="{x:Null}" Code="If String.IsNullOrWhiteSpace(in_Response) Then&#xA;    Throw New InvalidOperationException(&quot;[&quot; &amp; in_Request &amp; &quot;] The Booking page reader returned no data.&quot;)&#xA;End If&#xA;&#xA;Using snapshot = System.Text.Json.JsonDocument.Parse(in_Response)&#xA;    Dim root = snapshot.RootElement&#xA;    out_Status = root.GetProperty(&quot;status&quot;).GetString()&#xA;    out_Message = root.GetProperty(&quot;message&quot;).GetString()&#xA;    If out_Status = &quot;error&quot; Then&#xA;        Throw New InvalidOperationException(&quot;[&quot; &amp; in_Request &amp; &quot;] &quot; &amp; out_Message)&#xA;    End If&#xA;&#xA;    For Each hotel In root.GetProperty(&quot;rows&quot;).EnumerateArray()&#xA;        If in_Table.Rows.Count = in_Limit Then Exit For&#xA;        If Not in_Seen.Add(hotel.GetProperty(&quot;key&quot;).GetString()) Then Continue For&#xA;&#xA;        Dim name = hotel.GetProperty(&quot;HotelName&quot;)&#xA;        Dim price = hotel.GetProperty(&quot;PriceEGP&quot;)&#xA;        Dim reviews = hotel.GetProperty(&quot;ReviewCount&quot;)&#xA;        Dim row = in_Table.NewRow()&#xA;        If name.ValueKind = System.Text.Json.JsonValueKind.String Then row(&quot;HotelName&quot;) = name.GetString()&#xA;        If price.ValueKind = System.Text.Json.JsonValueKind.Number Then row(&quot;PriceEGP&quot;) = price.GetDecimal()&#xA;        row(&quot;ReviewScore&quot;) = hotel.GetProperty(&quot;ReviewScore&quot;).GetDecimal()&#xA;        If reviews.ValueKind = System.Text.Json.JsonValueKind.Number Then row(&quot;ReviewCount&quot;) = reviews.GetInt32()&#xA;        row(&quot;HotelUrl&quot;) = hotel.GetProperty(&quot;HotelUrl&quot;).GetString()&#xA;        in_Table.Rows.Add(row)&#xA;    Next&#xA;End Using" DisplayName="Append new rated hotels to the candidate table" sap:VirtualizedContainerService.HintSize="616,188" sap2010:WorkflowViewState.IdRef="InvokeCode_2">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                  <ui:InvokeCode.Arguments>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_Response">[browserResponse]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_Request">[in_RequestId]</InArgument>
+                    <InArgument x:TypeArguments="sd:DataTable" x:Key="in_Table">[out_Candidates]</InArgument>
+                    <InArgument x:TypeArguments="scg:HashSet(x:String)" x:Key="in_Seen">[seen]</InArgument>
+                    <InArgument x:TypeArguments="x:Int32" x:Key="in_Limit">[sampleSize]</InArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_Status">[lastStatus]</OutArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_Message">[lastMessage]</OutArgument>
+                  </ui:InvokeCode.Arguments>
+                </ui:InvokeCode>
+              </Sequence>
+            </While>
+          </Sequence>
+        </ActivityAction>
+      </uix:NApplicationCard.Body>
+      <uix:NApplicationCard.OCREngine>
+        <ActivityFunc x:TypeArguments="sd1:Image, scg:IEnumerable(scg:KeyValuePair(sd2:Rectangle, x:String))">
+          <ActivityFunc.Argument>
+            <DelegateInArgument x:TypeArguments="sd1:Image" Name="Image" />
+          </ActivityFunc.Argument>
+        </ActivityFunc>
+      </uix:NApplicationCard.OCREngine>
+      <uix:NApplicationCard.TargetApp>
+        <uix:TargetApp Area="0, 0, 0, 0" BrowserType="Chrome" Selector="&lt;html app='chrome.exe' url='https://www.booking.com/*' /&gt;" Version="V1" />
+      </uix:NApplicationCard.TargetApp>
+    </uix:NApplicationCard>
+    <If Condition="[out_Candidates.Rows.Count &lt; sampleSize AndAlso lastStatus &lt;&gt; &quot;end&quot;]" DisplayName="Require the requested sample or a confirmed end" sap:VirtualizedContainerService.HintSize="729.6,336" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Sequence DisplayName="Report a system exception for incomplete extraction" sap:VirtualizedContainerService.HintSize="449.6,173.6" sap2010:WorkflowViewState.IdRef="Sequence_5">
+          <sap:WorkflowViewStateService.ViewState>
+            <scg:Dictionary x:TypeArguments="x:String, x:Object">
+              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+            </scg:Dictionary>
+          </sap:WorkflowViewStateService.ViewState>
+          <Throw DisplayName="Report the reason extraction did not finish" Exception="[New TimeoutException(&quot;[&quot; &amp; in_RequestId &amp; &quot;] Booking extraction timed out after collecting &quot; &amp; out_Candidates.Rows.Count.ToString() &amp; &quot; rated hotels. &quot; &amp; lastMessage)]" sap:VirtualizedContainerService.HintSize="416,113.6" sap2010:WorkflowViewState.IdRef="Throw_2" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:LogMessage DisplayName="Log the sample returned to the shortlist" sap:VirtualizedContainerService.HintSize="729.6,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;[&quot; &amp; in_RequestId &amp; &quot;] Extracted &quot; &amp; out_Candidates.Rows.Count.ToString() &amp; &quot; unique rated Booking hotels for &quot; &amp; in_Criteria &amp; &quot;.&quot;]" />
+  </Sequence>
+</Activity>
