@@ -1,0 +1,195 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" this:Main.in_dtHotels="[Newtonsoft.Json.JsonConvert.DeserializeObject(Of System.Data.DataTable)(&quot;[{&quot;&quot;HotelName&quot;&quot;:&quot;&quot;Incomplete Price Hotel&quot;&quot;,&quot;&quot;HotelUrl&quot;&quot;:&quot;&quot;https://www.booking.com/hotel/eg/steigenberger-al-dau-beach.html&quot;&quot;,&quot;&quot;Price&quot;&quot;:&quot;&quot;&quot;&quot;,&quot;&quot;ReviewScore&quot;&quot;:&quot;&quot;9.8&quot;&quot;,&quot;&quot;ReviewCount&quot;&quot;:&quot;&quot;500&quot;&quot;},{&quot;&quot;HotelName&quot;&quot;:&quot;&quot;Hurghada Long Beach Resort&quot;&quot;,&quot;&quot;HotelUrl&quot;&quot;:&quot;&quot;https://www.booking.com/hotel/eg/hurghada-long-beach-resort.html&quot;&quot;,&quot;&quot;Price&quot;&quot;:&quot;&quot;14200&quot;&quot;,&quot;&quot;ReviewScore&quot;&quot;:&quot;&quot;9.1&quot;&quot;,&quot;&quot;ReviewCount&quot;&quot;:&quot;&quot;585&quot;&quot;},{&quot;&quot;HotelName&quot;&quot;:&quot;&quot;Desert Rose&quot;&quot;,&quot;&quot;HotelUrl&quot;&quot;:&quot;&quot;https://www.booking.com/hotel/eg/the-desert-rose-resort.html&quot;&quot;,&quot;&quot;Price&quot;&quot;:&quot;&quot;18500&quot;&quot;,&quot;&quot;ReviewScore&quot;&quot;:&quot;&quot;9.1&quot;&quot;,&quot;&quot;ReviewCount&quot;&quot;:&quot;&quot;1589&quot;&quot;},{&quot;&quot;HotelName&quot;&quot;:&quot;&quot;Steigenberger Aldau Beach Hotel&quot;&quot;,&quot;&quot;HotelUrl&quot;&quot;:&quot;&quot;https://www.booking.com/hotel/eg/steigenberger-al-dau-beach.html&quot;&quot;,&quot;&quot;Price&quot;&quot;:&quot;&quot;22000&quot;&quot;,&quot;&quot;ReviewScore&quot;&quot;:&quot;&quot;9.6&quot;&quot;,&quot;&quot;ReviewCount&quot;&quot;:&quot;&quot;1814&quot;&quot;},{&quot;&quot;HotelName&quot;&quot;:&quot;&quot;The Grand Resort&quot;&quot;,&quot;&quot;HotelUrl&quot;&quot;:&quot;&quot;https://www.booking.com/hotel/eg/the-grand-resort-hurghada.html&quot;&quot;,&quot;&quot;Price&quot;&quot;:&quot;&quot;9400&quot;&quot;,&quot;&quot;ReviewScore&quot;&quot;:&quot;&quot;8.4&quot;&quot;,&quot;&quot;ReviewCount&quot;&quot;:&quot;&quot;6867&quot;&quot;}]&quot;)]" this:Main.in_Criteria="[&quot;Quality&quot;]" this:Main.in_RequestId="[&quot;9&quot;]" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_dtHotels" Type="InArgument(sd:DataTable)" />
+    <x:Property Name="in_Criteria" Type="InArgument(x:String)" />
+    <x:Property Name="in_RequestId" Type="InArgument(x:String)" />
+    <x:Property Name="out_dtTopHotels" Type="OutArgument(sd:DataTable)" />
+    <x:Property Name="out_RequestFolderPath" Type="OutArgument(x:String)" />
+    <x:Property Name="out_ExcelFilePath" Type="OutArgument(x:String)" />
+    <x:Property Name="out_TopHotelName" Type="OutArgument(x:String)" />
+    <x:Property Name="out_TopHotelPrice" Type="OutArgument(x:Double)" />
+    <x:Property Name="out_TopHotelAddress" Type="OutArgument(x:String)" />
+    <x:Property Name="out_SkippedCount" Type="OutArgument(x:Int32)" />
+    <x:Property Name="out_RankedCount" Type="OutArgument(x:Int32)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>Main_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Activities.Expressions</x:String>
+      <x:String>System.Activities.Validation</x:String>
+      <x:String>System.Activities.XamlIntegration</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Diagnostics</x:String>
+      <x:String>System.Drawing</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Net.Mail</x:String>
+      <x:String>System.Xml</x:String>
+      <x:String>System.Xml.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>System.Windows.Markup</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>System.Reflection</x:String>
+      <x:String>System.ComponentModel</x:String>
+      <x:String>System.Runtime.Serialization</x:String>
+      <x:String>System.Xml.Serialization</x:String>
+      <x:String>System.Linq.Expressions</x:String>
+      <x:String>System.Numerics</x:String>
+      <x:String>UiPath.DataTableUtilities</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Drawing</AssemblyReference>
+      <AssemblyReference>System.Drawing.Primitives</AssemblyReference>
+      <AssemblyReference>System.Drawing.Common</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Xml</AssemblyReference>
+      <AssemblyReference>System.Xml.Linq</AssemblyReference>
+      <AssemblyReference>PresentationFramework</AssemblyReference>
+      <AssemblyReference>WindowsBase</AssemblyReference>
+      <AssemblyReference>PresentationCore</AssemblyReference>
+      <AssemblyReference>System.Xaml</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>System.Net.Mail</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>UiPath.Studio.Constants</AssemblyReference>
+      <AssemblyReference>System.Reflection.DispatchProxy</AssemblyReference>
+      <AssemblyReference>System.Reflection.Metadata</AssemblyReference>
+      <AssemblyReference>System.Reflection.TypeExtensions</AssemblyReference>
+      <AssemblyReference>System.ComponentModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.EventBasedAsync</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.Primitives</AssemblyReference>
+      <AssemblyReference>System.Private.DataContractSerialization</AssemblyReference>
+      <AssemblyReference>System.Private.ServiceModel</AssemblyReference>
+      <AssemblyReference>System.Runtime.Serialization.Formatters</AssemblyReference>
+      <AssemblyReference>System.Runtime.Serialization.Primitives</AssemblyReference>
+      <AssemblyReference>System.Private.Xml</AssemblyReference>
+      <AssemblyReference>System.Configuration.ConfigurationManager</AssemblyReference>
+      <AssemblyReference>System.Console</AssemblyReference>
+      <AssemblyReference>System.Memory</AssemblyReference>
+      <AssemblyReference>System.Private.Uri</AssemblyReference>
+      <AssemblyReference>System.Security.Permissions</AssemblyReference>
+      <AssemblyReference>System.Data.SqlClient</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Collections.NonGeneric</AssemblyReference>
+      <AssemblyReference>System.Linq.Expressions</AssemblyReference>
+      <AssemblyReference>System.Runtime.Numerics</AssemblyReference>
+      <AssemblyReference>System.Collections.Immutable</AssemblyReference>
+      <AssemblyReference>System.Linq.AsyncEnumerable</AssemblyReference>
+      <AssemblyReference>System.Linq.Parallel</AssemblyReference>
+      <AssemblyReference>System.Linq.Queryable</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Starter workflow (Main.xaml) for Mohamed Hussein's Performer module (Ranking &amp; Shortlist).&#xA;Initializes Config settings and runs Workflows\ProcessHotelShortlist.xaml, which orchestrates:&#xA;1. CleanAndValidateHotels.xaml&#xA;2. RankTopHotels.xaml&#xA;3. FetchHotelAddresses.xaml&#xA;4. SaveRecommendedHotels.xaml&#xA;Separates BusinessRuleException and System.Exception handling and logs all results with [Request &lt;ID&gt;].&#xA;Default test inputs are pre-loaded so you can press Run immediately (keep Booking.com open in Chrome)." DisplayName="Main - Hotel Ranking &amp; Shortlist Starter" sap:VirtualizedContainerService.HintSize="1057.2,1756.8" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="config" />
+      <Variable x:TypeArguments="x:String" Name="shortlistText" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+        <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <Assign DisplayName="Initialize Default Config Settings" sap:VirtualizedContainerService.HintSize="452.8,174.4" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[config]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[New Dictionary(Of String, Object) From {{"OutputFolder", "Output"}, {"RecommendedHotelsFileName", "RecommendedHotels.xlsx"}, {"RecommendedHotelsSheetName", "RecommendedHotels"}, {"TopHotelsCount", 3}, {"BookingTimeoutMs", 15000}}]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Log Main Start" sap:VirtualizedContainerService.HintSize="452.8,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;[Request &quot; + in_RequestId + &quot;] Main: Starting Hotel Ranking &amp; Shortlist workflow (Criteria='&quot; + in_Criteria + &quot;').&quot;]" />
+    <TryCatch DisplayName="Run Shortlist Pipeline With Exception Separation" sap:VirtualizedContainerService.HintSize="452.8,1307.2" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+      <TryCatch.Try>
+        <Sequence DisplayName="Execute Shortlist Pipeline" sap:VirtualizedContainerService.HintSize="451.2,514.4" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <sap:WorkflowViewStateService.ViewState>
+            <scg:Dictionary x:TypeArguments="x:String, x:Object">
+              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+            </scg:Dictionary>
+          </sap:WorkflowViewStateService.ViewState>
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Invoke ProcessHotelShortlist" sap:VirtualizedContainerService.HintSize="417.6,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Workflows\ProcessHotelShortlist.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="sd:DataTable" x:Key="in_dtHotels">[in_dtHotels]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_Criteria">[in_Criteria]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[in_RequestId]</InArgument>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[config]</InArgument>
+              <OutArgument x:TypeArguments="sd:DataTable" x:Key="out_dtTopHotels">[out_dtTopHotels]</OutArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_RequestFolderPath">[out_RequestFolderPath]</OutArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_ExcelFilePath">[out_ExcelFilePath]</OutArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_TopHotelName">[out_TopHotelName]</OutArgument>
+              <OutArgument x:TypeArguments="x:Double" x:Key="out_TopHotelPrice">[out_TopHotelPrice]</OutArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_TopHotelAddress">[out_TopHotelAddress]</OutArgument>
+              <OutArgument x:TypeArguments="x:Int32" x:Key="out_SkippedCount">[out_SkippedCount]</OutArgument>
+              <OutArgument x:TypeArguments="x:Int32" x:Key="out_RankedCount">[out_RankedCount]</OutArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <ui:OutputDataTable DataTable="[out_dtTopHotels]" DisplayName="Format Shortlist Summary" sap:VirtualizedContainerService.HintSize="417.6,112.8" sap2010:WorkflowViewState.IdRef="OutputDataTable_1" Text="[shortlistText]" />
+          <ui:LogMessage DisplayName="Log Main Success Summary" sap:VirtualizedContainerService.HintSize="417.6,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Info" Message="[&quot;[Request &quot; + in_RequestId + &quot;] Main: Finished successfully | Skipped=&quot; + out_SkippedCount.ToString() + &quot; | Ranked=&quot; + out_RankedCount.ToString() + &quot; | Top #1: &quot; + out_TopHotelName + &quot; (&quot; + out_TopHotelPrice.ToString() + &quot; EGP) | Address: &quot; + out_TopHotelAddress + &quot; | Excel: &quot; + out_ExcelFilePath + Environment.NewLine + shortlistText]" />
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Catches>
+        <Catch x:TypeArguments="ui:BusinessRuleException" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+          <ActivityAction x:TypeArguments="ui:BusinessRuleException">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="ui:BusinessRuleException" Name="bre" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Handle BusinessRuleException" sap:VirtualizedContainerService.HintSize="451.2,282.4" sap2010:WorkflowViewState.IdRef="Sequence_3">
+              <sap:WorkflowViewStateService.ViewState>
+                <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                  <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+                </scg:Dictionary>
+              </sap:WorkflowViewStateService.ViewState>
+              <ui:LogMessage DisplayName="Log Business Exception" sap:VirtualizedContainerService.HintSize="417.6,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="Warn" Message="[&quot;[Request &quot; + in_RequestId + &quot;] Main: Business Rule Exception - &quot; + bre.Message]" />
+              <Rethrow DisplayName="Rethrow Business Exception" sap:VirtualizedContainerService.HintSize="417.6,48" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+        <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_2">
+          <ActivityAction x:TypeArguments="s:Exception">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="s:Exception" Name="sysEx" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Handle System Exception" sap:VirtualizedContainerService.HintSize="451.2,282.4" sap2010:WorkflowViewState.IdRef="Sequence_4">
+              <sap:WorkflowViewStateService.ViewState>
+                <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                  <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+                </scg:Dictionary>
+              </sap:WorkflowViewStateService.ViewState>
+              <ui:LogMessage DisplayName="Log System Exception" sap:VirtualizedContainerService.HintSize="417.6,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_4" Level="Error" Message="[&quot;[Request &quot; + in_RequestId + &quot;] Main: System Exception (eligible for retry) - &quot; + sysEx.Message]" />
+              <Rethrow DisplayName="Rethrow System Exception" sap:VirtualizedContainerService.HintSize="417.6,48" sap2010:WorkflowViewState.IdRef="Rethrow_2" />
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+      </TryCatch.Catches>
+    </TryCatch>
+  </Sequence>
+</Activity>
