@@ -1,0 +1,26 @@
+{
+  "Settings": {
+    "logF_BusinessProcessName": "HotelReservation_Reporter",
+    "OrchestratorQueueName": "ReporterTest2",
+    "OrchestratorQueueFolder": "Shared",
+    "ReporterMail": "salmaakhallaf@gmail.com",
+    "ReportPath": "Output\\Report\\DailyReport.xlsx",
+    "GmailCredentialName": "GmailCred",
+    "SmtpServer": "smtp.gmail.com",
+    "SmtpPort": "587"
+  },
+  "Constants": {
+    "MaxRetryNumber": 0,
+    "MaxConsecutiveSystemExceptions": 0,
+    "ExScreenshotsFolderPath": "Exceptions_Screenshots",
+    "LogMessage_GetTransactionData": "Processing Transaction Number: ",
+    "LogMessage_GetTransactionDataError": "Error getting transaction data for Transaction Number: ",
+    "LogMessage_Success": "Daily report completed.",
+    "LogMessage_BusinessRuleException": "Business rule exception.",
+    "LogMessage_ApplicationException": "System exception.",
+    "ExceptionMessage_ConsecutiveErrors": "The maximum number of consecutive system exceptions was reached. ",
+    "RetryNumberGetTransactionItem": 2,
+    "RetryNumberSetTransactionStatus": 2,
+    "ShouldMarkJobAsFaulted": false
+  }
+}
