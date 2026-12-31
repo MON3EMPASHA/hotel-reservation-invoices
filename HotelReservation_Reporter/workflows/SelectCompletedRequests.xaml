@@ -1,0 +1,39 @@
+<Activity mc:Ignorable="sap2010" x:Class="SelectCompletedRequests" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Items" Type="InArgument(scg:List(ui:QueueItem))" />
+    <x:Property Name="in_Date" Type="InArgument(s:DateTime)" />
+    <x:Property Name="out_Items" Type="OutArgument(scg:List(ui:QueueItem))" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Select completed requests for the Cairo reporting date" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <ui:InvokeCode Language="VBNet" DisplayName="Keep the latest completed attempt per request" sap2010:WorkflowViewState.IdRef="InvokeCode_1" sap2010:Annotation.AnnotationText="UiPath exposes Orchestrator's EndProcessing value as LastProcessingOn. Read the Robot's date format or an invariant timestamp, then interpret dates without an offset as UTC, compare its Cairo calendar date, and select the latest completion per request." Code="Dim cairoTimeZone = TimeZoneInfo.FindSystemTimeZoneById(&quot;Egypt Standard Time&quot;)&#xA;Dim completedToday As New List(Of (Item As QueueItem, EndedAt As DateTimeOffset))()&#xA;&#xA;For Each item In in_Items&#xA;    If item.Status = QueueItemStatus.New OrElse item.Status = QueueItemStatus.InProgress OrElse item.Status = QueueItemStatus.Retried Then Continue For&#xA;&#xA;    Dim endedAt As DateTimeOffset&#xA;    Dim hasCompletion = DateTimeOffset.TryParse(item.LastProcessingOn, CultureInfo.CurrentCulture, DateTimeStyles.AssumeUniversal, endedAt) OrElse&#xA;        DateTimeOffset.TryParse(item.LastProcessingOn, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, endedAt)&#xA;    If Not hasCompletion Then Continue For&#xA;&#xA;    If TimeZoneInfo.ConvertTime(endedAt, cairoTimeZone).Date = in_Date.Date Then&#xA;        completedToday.Add((item, endedAt))&#xA;    End If&#xA;Next&#xA;&#xA;out_Items = completedToday.&#xA;    GroupBy(Function(entry) entry.Item.Reference).&#xA;    Select(Function(attempts) attempts.&#xA;        OrderByDescending(Function(entry) entry.EndedAt).&#xA;        ThenByDescending(Function(entry) entry.Item.Id).&#xA;        First().Item).&#xA;    OrderBy(Function(item) CInt(item.Reference)).&#xA;    ToList()">
+      <ui:InvokeCode.Arguments>
+        <scg:Dictionary x:TypeArguments="x:String, Argument">
+          <InArgument x:TypeArguments="scg:List(ui:QueueItem)" x:Key="in_Items">[in_Items]</InArgument>
+          <InArgument x:TypeArguments="s:DateTime" x:Key="in_Date">[in_Date]</InArgument>
+          <OutArgument x:TypeArguments="scg:List(ui:QueueItem)" x:Key="out_Items">[out_Items]</OutArgument>
+        </scg:Dictionary>
+      </ui:InvokeCode.Arguments>
+    </ui:InvokeCode>
+  </Sequence>
+</Activity>

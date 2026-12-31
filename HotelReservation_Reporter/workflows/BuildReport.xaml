@@ -123,12 +123,12 @@
         </ActivityAction>
       </ui:ForEach.Body>
     </ui:ForEach>
-    <Assign DisplayName=" Count requests per status" sap:VirtualizedContainerService.HintSize="452,166" sap2010:WorkflowViewState.IdRef="Assign_1">
+    <Assign DisplayName="Count the status of each report row for the email" sap:VirtualizedContainerService.HintSize="452,166" sap2010:WorkflowViewState.IdRef="Assign_1">
       <Assign.To>
         <OutArgument x:TypeArguments="x:String">[out_Summary]</OutArgument>
       </Assign.To>
       <Assign.Value>
-        <InArgument x:TypeArguments="x:String">[String.Join(" · ", out_Report.AsEnumerable().GroupBy(Function(r) r("Status").ToString).Select(Function(g) g.Count().ToString &amp; " " &amp; g.Key))]</InArgument>
+        <InArgument x:TypeArguments="x:String">[If(out_Report.Rows.Count = 0, "0 finished requests", String.Join(" · ", out_Report.AsEnumerable().GroupBy(Function(row) row("Status").ToString()).OrderBy(Function(group) If(group.Key = "Successful", 0, If(group.Key = "Failed", 1, 2))).ThenBy(Function(group) group.Key, StringComparer.Ordinal).Select(Function(group) group.Count().ToString() &amp; " " &amp; group.Key)))]</InArgument>
       </Assign.Value>
     </Assign>
   </Sequence>
