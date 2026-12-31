@@ -112,8 +112,7 @@
   </TextExpression.ReferencesForImplementation>
   <Sequence sap2010:Annotation.AnnotationText="Gets the email credential from Orchestrator and sends the report with the date and status counts to ReporterMail." DisplayName="SendReport" sap:VirtualizedContainerService.HintSize="1411,661.6566666666666" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
-      <Variable x:TypeArguments="x:String" Name="mailUser" />
-      <Variable x:TypeArguments="ss:SecureString" Name="mailPassword" />
+      <Variable x:TypeArguments="x:String" Default="[in_CredName]" Name="credentialNameToTry" />
     </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
@@ -121,37 +120,95 @@
         <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
-    <ui:GetRobotCredential TimeoutMS="{x:Null}" AssetName="[in_CredName]" CacheStrategy="None" DisplayName="Get Email Credential" FolderPath="[in_Folder]" sap:VirtualizedContainerService.HintSize="450,176" sap2010:WorkflowViewState.IdRef="GetRobotCredential_1" Password="[mailPassword]" Username="[mailUser]" />
-    <ui:SendMail Bcc="{x:Null}" Cc="{x:Null}" ContinueOnError="{x:Null}" From="{x:Null}" MailMessage="{x:Null}" Name="{x:Null}" Password="{x:Null}" ReplyTo="{x:Null}" ResourceAttachmentList="{x:Null}" ResourceAttachments="{x:Null}" Result="{x:Null}" TimeoutMS="{x:Null}" UseOAuth="{x:Null}" Action="Forward" AttachmentInputMode="FilePaths" Body="[&quot;Date: &quot; &amp; in_Date.ToString(&quot;yyyy-MM-dd&quot;) &amp; &quot; - &quot; &amp; in_Summary]" ConnectionMode="LegacyConfiguration" CreatedAfterSolutionSupport="True" DisplayName="Email report to travel desk" Email="[mailUser]" EnableSSL="True" sap:VirtualizedContainerService.HintSize="450,322" sap2010:WorkflowViewState.IdRef="SendMail_1" IgnoreCRL="True" IsBodyHtml="False" Port="[in_Port]" SecureConnection="Auto" SecurePassword="[mailPassword]" Server="[in_Server]" Subject="[&quot;Daily report &quot; &amp; in_Date.ToString(&quot;yyyy-MM-dd&quot;)]" To="[in_To]" UseISConnection="False" UseRichTextEditor="True">
-      <ui:SendMail.AttachmentsBackup>
-        <usau:BackupSlot x:TypeArguments="umame:AttachmentInputMode" StoredValue="FilePaths">
-          <usau:BackupSlot.BackupValues>
-            <scg:List x:TypeArguments="x:Object" x:Key="Existing" Capacity="1">
-              <x:Null />
-            </scg:List>
-            <scg:List x:TypeArguments="x:Object" x:Key="FilePaths" Capacity="2">
-              <x:Null />
-              <scg:List x:TypeArguments="InArgument(x:String)" Capacity="4">
-                <InArgument x:TypeArguments="x:String">[in_Path]</InArgument>
-              </scg:List>
-            </scg:List>
-          </usau:BackupSlot.BackupValues>
-        </usau:BackupSlot>
-      </ui:SendMail.AttachmentsBackup>
-      <ui:SendMail.ConnectionDetailsBackupSlot>
-        <usau:BackupSlot x:TypeArguments="umae:ConnectionDetails" StoredValue="LegacyConfiguration">
-          <usau:BackupSlot.BackupValues>
-            <scg:List x:TypeArguments="x:Object" x:Key="IntegrationService" Capacity="1">
-              <x:String>a97c2d65-5275-46d5-888a-65ce37b88c6d</x:String>
-            </scg:List>
-          </usau:BackupSlot.BackupValues>
-        </usau:BackupSlot>
-      </ui:SendMail.ConnectionDetailsBackupSlot>
-      <ui:SendMail.Files>
-        <scg:List x:TypeArguments="InArgument(x:String)" Capacity="4">
-          <InArgument x:TypeArguments="x:String">[in_Path]</InArgument>
-        </scg:List>
-      </ui:SendMail.Files>
-    </ui:SendMail>
+    <ui:InterruptibleDoWhile CurrentIndex="{x:Null}" DisplayName="Send with the configured credential or its fallback" sap2010:Annotation.AnnotationText="Try the configured credential first. A missing GmailCred or RobotEmail asset (1002) can switch to the other name once. Resolve the sender before sending the report." sap2010:WorkflowViewState.IdRef="InterruptibleDoWhile_1">
+      <ui:InterruptibleDoWhile.Body>
+        <Sequence DisplayName="Try one credential and send the report" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <TryCatch DisplayName="Handle credential lookup before sending" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+            <TryCatch.Try>
+              <Sequence DisplayName="Get the credential and send once" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                <Sequence.Variables>
+                  <Variable x:TypeArguments="x:String" Name="mailUser" />
+                  <Variable x:TypeArguments="ss:SecureString" Name="mailPassword" />
+                </Sequence.Variables>
+                <ui:GetRobotCredential TimeoutMS="{x:Null}" AssetName="[credentialNameToTry]" CacheStrategy="None" DisplayName="Get Email Credential" FolderPath="[in_Folder]" sap:VirtualizedContainerService.HintSize="450,176" sap2010:WorkflowViewState.IdRef="GetRobotCredential_1" Password="[mailPassword]" Username="[mailUser]" />
+                <Assign DisplayName="Disable fallback after credential lookup succeeds" sap2010:WorkflowViewState.IdRef="Assign_1">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:String">[credentialNameToTry]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:String">[Nothing]</InArgument>
+                  </Assign.Value>
+                </Assign>
+                <ui:SendMail Bcc="{x:Null}" Cc="{x:Null}" ContinueOnError="{x:Null}" From="{x:Null}" MailMessage="{x:Null}" Name="{x:Null}" Password="{x:Null}" ReplyTo="{x:Null}" ResourceAttachmentList="{x:Null}" ResourceAttachments="{x:Null}" Result="{x:Null}" TimeoutMS="{x:Null}" UseOAuth="{x:Null}" Action="Forward" AttachmentInputMode="FilePaths" Body="[&quot;Date: &quot; &amp; in_Date.ToString(&quot;yyyy-MM-dd&quot;) &amp; &quot; - &quot; &amp; in_Summary]" ConnectionMode="LegacyConfiguration" CreatedAfterSolutionSupport="True" DisplayName="Email report to travel desk" Email="[mailUser]" EnableSSL="True" sap:VirtualizedContainerService.HintSize="450,322" sap2010:WorkflowViewState.IdRef="SendMail_1" IgnoreCRL="True" IsBodyHtml="False" Port="[in_Port]" SecureConnection="Auto" SecurePassword="[mailPassword]" Server="[in_Server]" Subject="[&quot;Daily report &quot; &amp; in_Date.ToString(&quot;yyyy-MM-dd&quot;)]" To="[in_To]" UseISConnection="False" UseRichTextEditor="True">
+                  <ui:SendMail.AttachmentsBackup>
+                    <usau:BackupSlot x:TypeArguments="umame:AttachmentInputMode" StoredValue="FilePaths">
+                      <usau:BackupSlot.BackupValues>
+                        <scg:List x:TypeArguments="x:Object" x:Key="Existing" Capacity="1">
+                          <x:Null />
+                        </scg:List>
+                        <scg:List x:TypeArguments="x:Object" x:Key="FilePaths" Capacity="2">
+                          <x:Null />
+                          <scg:List x:TypeArguments="InArgument(x:String)" Capacity="4">
+                            <InArgument x:TypeArguments="x:String">[in_Path]</InArgument>
+                          </scg:List>
+                        </scg:List>
+                      </usau:BackupSlot.BackupValues>
+                    </usau:BackupSlot>
+                  </ui:SendMail.AttachmentsBackup>
+                  <ui:SendMail.ConnectionDetailsBackupSlot>
+                    <usau:BackupSlot x:TypeArguments="umae:ConnectionDetails" StoredValue="LegacyConfiguration">
+                      <usau:BackupSlot.BackupValues>
+                        <scg:List x:TypeArguments="x:Object" x:Key="IntegrationService" Capacity="1">
+                          <x:String>a97c2d65-5275-46d5-888a-65ce37b88c6d</x:String>
+                        </scg:List>
+                      </usau:BackupSlot.BackupValues>
+                    </usau:BackupSlot>
+                  </ui:SendMail.ConnectionDetailsBackupSlot>
+                  <ui:SendMail.Files>
+                    <scg:List x:TypeArguments="InArgument(x:String)" Capacity="4">
+                      <InArgument x:TypeArguments="x:String">[in_Path]</InArgument>
+                    </scg:List>
+                  </ui:SendMail.Files>
+                </ui:SendMail>
+              </Sequence>
+            </TryCatch.Try>
+            <TryCatch.Catches>
+              <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch_1">
+                <ActivityAction x:TypeArguments="s:Exception">
+                  <ActivityAction.Argument>
+                    <DelegateInArgument x:TypeArguments="s:Exception" Name="credentialError" />
+                  </ActivityAction.Argument>
+                  <Sequence DisplayName="Handle lookup or send error" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                    <If Condition="[String.Equals(credentialNameToTry, in_CredName, StringComparison.OrdinalIgnoreCase) AndAlso (String.Equals(in_CredName, &quot;GmailCred&quot;, StringComparison.OrdinalIgnoreCase) OrElse String.Equals(in_CredName, &quot;RobotEmail&quot;, StringComparison.OrdinalIgnoreCase)) AndAlso System.Text.RegularExpressions.Regex.IsMatch(credentialError.Message, &quot;\bError code:\s*1002\b&quot;, System.Text.RegularExpressions.RegexOptions.IgnoreCase)]" DisplayName="Check whether the configured credential asset is missing" sap2010:WorkflowViewState.IdRef="If_1">
+                      <If.Then>
+                        <Sequence DisplayName="Use the alternate credential" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                          <Assign DisplayName="Select the alternate credential name" sap2010:WorkflowViewState.IdRef="Assign_2">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:String">[credentialNameToTry]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:String">[If(String.Equals(in_CredName, "GmailCred", StringComparison.OrdinalIgnoreCase), "RobotEmail", "GmailCred")]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                          <ui:LogMessage DisplayName="Log the credential fallback" Level="Warn" Message="[&quot;Report credential '&quot; &amp; in_CredName &amp; &quot;' was not found in '&quot; &amp; in_Folder &amp; &quot;'. Trying '&quot; &amp; credentialNameToTry &amp; &quot;'.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+                        </Sequence>
+                      </If.Then>
+                      <If.Else>
+                        <Sequence DisplayName="Preserve the original error" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                          <Rethrow DisplayName="Rethrow the lookup or send error" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
+                        </Sequence>
+                      </If.Else>
+                    </If>
+                  </Sequence>
+                </ActivityAction>
+              </Catch>
+            </TryCatch.Catches>
+          </TryCatch>
+        </Sequence>
+      </ui:InterruptibleDoWhile.Body>
+      <ui:InterruptibleDoWhile.Condition>
+        <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="Not String.IsNullOrEmpty(credentialNameToTry)" />
+      </ui:InterruptibleDoWhile.Condition>
+    </ui:InterruptibleDoWhile>
   </Sequence>
 </Activity>
