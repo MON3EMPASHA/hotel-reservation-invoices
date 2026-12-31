@@ -1,7 +1,7 @@
 {
   "Settings": {
     "logF_BusinessProcessName": "HotelReservation_Dispatcher",
-    "OrchestratorQueueName": "HotelRequests_Final",
+    "OrchestratorQueueName": "HotelRequests_Submission",
     "OrchestratorQueueFolder": "Shared",
     "OutputFolder": "..\\Output",
     "SmtpHost": "smtp.gmail.com",

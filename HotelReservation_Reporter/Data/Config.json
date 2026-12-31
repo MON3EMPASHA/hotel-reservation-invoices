@@ -1,7 +1,7 @@
 {
   "Settings": {
     "logF_BusinessProcessName": "HotelReservation_Reporter",
-    "OrchestratorQueueName": "HotelRequests_Final",
+    "OrchestratorQueueName": "HotelRequests_Submission",
     "OrchestratorQueueFolder": "Shared",
     "ReporterMail": "salmaakhallaf@gmail.com",
     "ReportPath": "Output\\Report\\DailyReport.xlsx",

@@ -2,7 +2,7 @@
   "Settings": {
     "logF_BusinessProcessName": "HotelReservation_Performer",
     "BookingUrl": "https://www.booking.com/index.en-gb.html",
-    "OrchestratorQueueName": "HotelRequests_Final",
+    "OrchestratorQueueName": "HotelRequests_Submission",
     "OrchestratorQueueFolder": "Shared",
     "OutputFolder": "..\\Output",
     "SmtpHost": "smtp.gmail.com",
