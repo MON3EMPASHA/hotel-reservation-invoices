@@ -2,13 +2,13 @@
   "Settings": {
     "logF_BusinessProcessName": "HotelReservation_Performer",
     "BookingUrl": "https://www.booking.com/index.en-gb.html",
-    "OrchestratorQueueName": "HotelRequests",
+    "OrchestratorQueueName": "HotelRequests_Final",
     "OrchestratorQueueFolder": "Shared",
     "OutputFolder": "..\\Output",
     "SmtpHost": "smtp.gmail.com",
     "SmtpPort": 587,
     "EmailCredentialAsset": "RobotEmail",
-    "EnableQueueProcessing": false
+    "EnableQueueProcessing": true
   },
   "Constants": {
     "MaxRetryNumber": 0,
