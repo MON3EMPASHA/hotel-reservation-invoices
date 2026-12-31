@@ -4,6 +4,7 @@
     "BookingUrl": "https://www.booking.com/index.en-gb.html",
     "OrchestratorQueueName": "HotelRequests",
     "OrchestratorQueueFolder": "Shared",
+    "OutputFolder": "..\\Output",
     "EnableQueueProcessing": false
   },
   "Constants": {

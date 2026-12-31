@@ -27,10 +27,15 @@
       <Variable x:TypeArguments="ui:QueueItem[]" Name="testRequests" />
       <Variable x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="config" />
       <Variable x:TypeArguments="d:DataTable" Name="dt_Candidates" />
+      <Variable x:TypeArguments="d:DataTable" Name="dt_TopHotels" />
+      <Variable x:TypeArguments="x:String" Name="excelPath" />
+      <Variable x:TypeArguments="x:String" Name="topHotelName" />
+      <Variable x:TypeArguments="x:Double" Name="topHotelPrice" />
+      <Variable x:TypeArguments="x:String" Name="topHotelAddress" />
     </Sequence.Variables>
     <Assign DisplayName="Set the Booking.com test configuration">
       <Assign.To><OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[config]</OutArgument></Assign.To>
-      <Assign.Value><InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[New Dictionary(Of String, Object) From {{"BookingUrl", "https://www.booking.com/index.en-gb.html"}}]</InArgument></Assign.Value>
+      <Assign.Value><InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[New Dictionary(Of String, Object) From {{"BookingUrl", "https://www.booking.com/index.en-gb.html"}, {"OutputFolder", System.IO.Path.Combine(System.IO.Path.GetTempPath(), "HotelReservation-BookingSmoke-" &amp; Guid.NewGuid().ToString("N"))}}]</InArgument></Assign.Value>
     </Assign>
     <Assign DisplayName="Create two local queue items with different search details">
       <Assign.To><OutArgument x:TypeArguments="ui:QueueItem[]">[testRequests]</OutArgument></Assign.To>
@@ -68,6 +73,11 @@
                     <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[config]</InArgument>
                     <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[testRequest]</InArgument>
                     <OutArgument x:TypeArguments="d:DataTable" x:Key="out_Candidates">[dt_Candidates]</OutArgument>
+                    <OutArgument x:TypeArguments="d:DataTable" x:Key="out_dtTopHotels">[dt_TopHotels]</OutArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_ExcelFilePath">[excelPath]</OutArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_TopHotelName">[topHotelName]</OutArgument>
+                    <OutArgument x:TypeArguments="x:Double" x:Key="out_TopHotelPrice">[topHotelPrice]</OutArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_TopHotelAddress">[topHotelAddress]</OutArgument>
                   </ui:InvokeWorkflowFile.Arguments>
                 </ui:InvokeWorkflowFile>
                 <If DisplayName="Verify the extraction handoff for this city" Condition="[dt_Candidates Is Nothing OrElse dt_Candidates.Rows.Count &lt;&gt; 20 OrElse Not dt_Candidates.Columns.Cast(Of System.Data.DataColumn)().Select(Function(column) column.ColumnName &amp; &quot;:&quot; &amp; column.DataType.Name).SequenceEqual(New String() {&quot;HotelName:String&quot;, &quot;PriceEGP:Decimal&quot;, &quot;ReviewScore:Decimal&quot;, &quot;ReviewCount:Int32&quot;, &quot;HotelUrl:String&quot;}) OrElse dt_Candidates.Rows.Cast(Of System.Data.DataRow)().Any(Function(row) row.IsNull(&quot;ReviewScore&quot;) OrElse row.IsNull(&quot;HotelUrl&quot;))]">
@@ -84,14 +94,24 @@
                     </Sequence>
                   </If.Then>
                 </If>
-                <ui:LogMessage DisplayName="Report the verified candidate handoff" Level="Info" Message="[testRequest.Reference &amp; &quot; returned 20 unique rated hotels with the agreed schema and at least three complete candidates.&quot;]" />
+                <If DisplayName="Verify three addressed results and the request workbook" Condition="[dt_TopHotels Is Nothing OrElse dt_TopHotels.Rows.Count &lt;&gt; 3 OrElse dt_TopHotels.Rows.Cast(Of System.Data.DataRow)().Any(Function(row) String.IsNullOrWhiteSpace(row(&quot;Address&quot;).ToString()) OrElse row(&quot;Address&quot;).ToString().Contains(&quot;After booking,&quot;, StringComparison.OrdinalIgnoreCase) OrElse row(&quot;Address&quot;).ToString().Contains(&quot;Real guests&quot;, StringComparison.OrdinalIgnoreCase)) OrElse Not System.IO.File.Exists(excelPath)]">
+                  <If.Then>
+                    <Throw DisplayName="Report an incomplete shortlist" Exception="[New InvalidOperationException(&quot;[&quot; &amp; testRequest.Reference &amp; &quot;] Expected three property addresses without surrounding page text and a saved workbook.&quot;)]" />
+                  </If.Then>
+                </If>
+                <If DisplayName="Verify the first hotel handoff" Condition="[topHotelName &lt;&gt; CStr(dt_TopHotels.Rows(0)(&quot;HotelName&quot;)) OrElse topHotelPrice &lt;&gt; CDbl(dt_TopHotels.Rows(0)(&quot;Price&quot;)) OrElse topHotelAddress &lt;&gt; CStr(dt_TopHotels.Rows(0)(&quot;Address&quot;))]">
+                  <If.Then>
+                    <Throw DisplayName="Report a mismatch with the first recommendation" Exception="[New InvalidOperationException(&quot;[&quot; &amp; testRequest.Reference &amp; &quot;] First-hotel outputs do not match the first shortlisted row.&quot;)]" />
+                  </If.Then>
+                </If>
+                <ui:LogMessage DisplayName="Report the verified shortlist workbook" Level="Info" Message="[testRequest.Reference &amp; &quot; passed. Workbook: &quot; &amp; excelPath]" />
               </Sequence>
             </ActivityAction>
           </ForEach>
           <ui:LogMessage DisplayName="Report successful search smoke test" Level="Info" Message="[&quot;BOOKING-SMOKE passed.&quot;]" />
           <Assign DisplayName="Return successful smoke-test evidence">
             <Assign.To><OutArgument x:TypeArguments="x:String">[out_SmokeResult]</OutArgument></Assign.To>
-            <Assign.Value><InArgument x:TypeArguments="x:String">["Verified 20 rated candidates per queue item in one Chrome tab: Hurghada Cheapest, then Cairo Quality."]</InArgument></Assign.Value>
+            <Assign.Value><InArgument x:TypeArguments="x:String">["Verified 20 candidates and a three-hotel shortlist workbook with addresses per queue item: Hurghada Cheapest, then Cairo Quality."]</InArgument></Assign.Value>
           </Assign>
         </Sequence>
       </TryCatch.Try>

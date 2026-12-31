@@ -1,4 +1,4 @@
-<Activity mc:Ignorable="sap sap2010" x:Class="SaveRecommendedHotels" this:SaveRecommendedHotels.in_OutputBasePath="[&quot;Output&quot;]" this:SaveRecommendedHotels.in_ExcelFileName="[&quot;RecommendedHotels.xlsx&quot;]" this:SaveRecommendedHotels.in_SheetName="[&quot;RecommendedHotels&quot;]" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Activity mc:Ignorable="sap sap2010" x:Class="SaveRecommendedHotels" this:SaveRecommendedHotels.in_OutputBasePath="[&quot;Output&quot;]" this:SaveRecommendedHotels.in_ExcelFileName="[&quot;RecommendedHotels.xlsx&quot;]" this:SaveRecommendedHotels.in_SheetName="[&quot;RecommendedHotels&quot;]" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:this="clr-namespace:" xmlns:sio="clr-namespace:System.IO;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
     <x:Property Name="in_dtTopHotels" Type="InArgument(sd:DataTable)" />
     <x:Property Name="in_RequestId" Type="InArgument(x:String)" />
@@ -115,9 +115,10 @@
       <AssemblyReference>UiPath.NPOI.Core</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence sap2010:Annotation.AnnotationText="Creates Output\Request No &lt;ID&gt; if needed, writes RecommendedHotels.xlsx with the required 5 columns (HotelName, Price, ReviewScore, ReviewCount, Address), and outputs the #1 ranked hotel's Name, Price, and Address for the Wise invoice workflow." DisplayName="SaveRecommendedHotels" sap:VirtualizedContainerService.HintSize="553.2,2608" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Creates Output\Request No &lt;ID&gt; if needed, writes the complete workbook to a temporary sibling file before replacing RecommendedHotels.xlsx. The workbook contains 5 columns (Hotel Name, Price (EGP), Review Score, Number of Reviews, Address), and outputs the #1 ranked hotel's Name, Price, and Address for the Wise invoice workflow." DisplayName="SaveRecommendedHotels" sap:VirtualizedContainerService.HintSize="553.2,2608" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="sd:DataTable" Name="dtExport" />
+      <Variable x:TypeArguments="x:String" Name="stagedExcelPath" />
     </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
@@ -147,25 +148,48 @@
       </Assign.Value>
     </Assign>
     <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Create Request Output Folder" sap:VirtualizedContainerService.HintSize="449.6,122.4" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" Path="[out_RequestFolderPath]" />
-    <ui:BuildDataTable DataTable="[dtExport]" DisplayName="Build Export 5-Column Schema" sap:VirtualizedContainerService.HintSize="449.6,92" sap2010:WorkflowViewState.IdRef="BuildDataTable_1" TableInfo="&lt;NewDataSet&gt;&#xA;  &lt;xs:schema id=&quot;NewDataSet&quot; xmlns=&quot;&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:msdata=&quot;urn:schemas-microsoft-com:xml-msdata&quot;&gt;&#xA;    &lt;xs:element name=&quot;NewDataSet&quot; msdata:IsDataSet=&quot;true&quot; msdata:MainDataTable=&quot;TableName&quot; msdata:UseCurrentLocale=&quot;true&quot;&gt;&#xA;      &lt;xs:complexType&gt;&#xA;        &lt;xs:choice minOccurs=&quot;0&quot; maxOccurs=&quot;unbounded&quot;&gt;&#xA;          &lt;xs:element name=&quot;TableName&quot;&gt;&#xA;            &lt;xs:complexType&gt;&#xA;              &lt;xs:sequence&gt;&#xA;                &lt;xs:element name=&quot;HotelName&quot; msdata:Caption=&quot;&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xA;                &lt;xs:element name=&quot;Price&quot; msdata:Caption=&quot;&quot; type=&quot;xs:double&quot; minOccurs=&quot;0&quot; /&gt;&#xA;                &lt;xs:element name=&quot;ReviewScore&quot; msdata:Caption=&quot;&quot; type=&quot;xs:double&quot; minOccurs=&quot;0&quot; /&gt;&#xA;                &lt;xs:element name=&quot;ReviewCount&quot; msdata:Caption=&quot;&quot; type=&quot;xs:int&quot; minOccurs=&quot;0&quot; /&gt;&#xA;                &lt;xs:element name=&quot;Address&quot; msdata:Caption=&quot;&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xA;              &lt;/xs:sequence&gt;&#xA;            &lt;/xs:complexType&gt;&#xA;          &lt;/xs:element&gt;&#xA;        &lt;/xs:choice&gt;&#xA;      &lt;/xs:complexType&gt;&#xA;    &lt;/xs:element&gt;&#xA;  &lt;/xs:schema&gt;&#xA;&lt;/NewDataSet&gt;" />
+    <ui:BuildDataTable DataTable="[dtExport]" DisplayName="Build Export 5-Column Schema" sap:VirtualizedContainerService.HintSize="449.6,92" sap2010:WorkflowViewState.IdRef="BuildDataTable_1" TableInfo="&lt;NewDataSet&gt;&#xA;  &lt;xs:schema id=&quot;NewDataSet&quot; xmlns=&quot;&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:msdata=&quot;urn:schemas-microsoft-com:xml-msdata&quot;&gt;&#xA;    &lt;xs:element name=&quot;NewDataSet&quot; msdata:IsDataSet=&quot;true&quot; msdata:MainDataTable=&quot;TableName&quot; msdata:UseCurrentLocale=&quot;true&quot;&gt;&#xA;      &lt;xs:complexType&gt;&#xA;        &lt;xs:choice minOccurs=&quot;0&quot; maxOccurs=&quot;unbounded&quot;&gt;&#xA;          &lt;xs:element name=&quot;TableName&quot;&gt;&#xA;            &lt;xs:complexType&gt;&#xA;              &lt;xs:sequence&gt;&#xA;                &lt;xs:element name=&quot;Hotel_x0020_Name&quot; msdata:Caption=&quot;&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xA;                &lt;xs:element name=&quot;Price_x0020__x0028_EGP_x0029_&quot; msdata:Caption=&quot;&quot; type=&quot;xs:decimal&quot; minOccurs=&quot;0&quot; /&gt;&#xA;                &lt;xs:element name=&quot;Review_x0020_Score&quot; msdata:Caption=&quot;&quot; type=&quot;xs:decimal&quot; minOccurs=&quot;0&quot; /&gt;&#xA;                &lt;xs:element name=&quot;Number_x0020_of_x0020_Reviews&quot; msdata:Caption=&quot;&quot; type=&quot;xs:int&quot; minOccurs=&quot;0&quot; /&gt;&#xA;                &lt;xs:element name=&quot;Address&quot; msdata:Caption=&quot;&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xA;              &lt;/xs:sequence&gt;&#xA;            &lt;/xs:complexType&gt;&#xA;          &lt;/xs:element&gt;&#xA;        &lt;/xs:choice&gt;&#xA;      &lt;/xs:complexType&gt;&#xA;    &lt;/xs:element&gt;&#xA;  &lt;/xs:schema&gt;&#xA;&lt;/NewDataSet&gt;" />
     <ui:ForEachRow ColumnNames="{x:Null}" CurrentIndex="{x:Null}" DataTable="[in_dtTopHotels]" DisplayName="Copy Required Columns For Export" sap:VirtualizedContainerService.HintSize="449.6,440" sap2010:WorkflowViewState.IdRef="ForEachRow_1">
       <ui:ForEachRow.Body>
         <ActivityAction x:TypeArguments="sd:DataRow">
           <ActivityAction.Argument>
             <DelegateInArgument x:TypeArguments="sd:DataRow" Name="r" />
           </ActivityAction.Argument>
-          <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object() {r(&quot;HotelName&quot;).ToString(), CDbl(r(&quot;Price&quot;)), CDbl(r(&quot;ReviewScore&quot;)), CInt(r(&quot;ReviewCount&quot;)), If(r(&quot;Address&quot;) Is Nothing, &quot;&quot;, r(&quot;Address&quot;).ToString())}]" DataTable="[dtExport]" DisplayName="Add Export Row" sap:VirtualizedContainerService.HintSize="334.4,188" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
+          <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object() {r(&quot;HotelName&quot;).ToString(), CDec(r(&quot;Price&quot;)), CDec(r(&quot;ReviewScore&quot;)), CInt(r(&quot;ReviewCount&quot;)), If(r(&quot;Address&quot;) Is Nothing, &quot;&quot;, r(&quot;Address&quot;).ToString())}]" DataTable="[dtExport]" DisplayName="Add Export Row" sap:VirtualizedContainerService.HintSize="334.4,188" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
         </ActivityAction>
       </ui:ForEachRow.Body>
     </ui:ForEachRow>
-    <ui:WriteRange DataTable="[dtExport]" DisplayName="Write Range Workbook" sap:VirtualizedContainerService.HintSize="449.6,278.4" sap2010:WorkflowViewState.IdRef="WriteRange_2" SheetName="[If(String.IsNullOrWhiteSpace(in_SheetName), &quot;RecommendedHotels&quot;, in_SheetName.Trim())]" StartingCell="A1" WorkbookPathResource="[LocalResource.FromPath(&quot;Output\\Output.xlsx&quot;)]" />
-    <ui:WriteRange DataTable="[dtExport]" DisplayName="Write RecommendedHotels.xlsx" sap:VirtualizedContainerService.HintSize="449.6,278.4" sap2010:WorkflowViewState.IdRef="WriteRange_1" SheetName="[If(String.IsNullOrWhiteSpace(in_SheetName), &quot;RecommendedHotels&quot;, in_SheetName.Trim())]" StartingCell="A1" WorkbookPath="[out_ExcelFilePath]" />
+    <Assign DisplayName="Create a unique staging path beside the final workbook" sap2010:WorkflowViewState.IdRef="Assign_6">
+      <Assign.To><OutArgument x:TypeArguments="x:String">[stagedExcelPath]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">[System.IO.Path.Combine(out_RequestFolderPath, ".shortlist-" &amp; Guid.NewGuid().ToString("N") &amp; ".xlsx")]</InArgument></Assign.Value>
+    </Assign>
+    <TryCatch DisplayName="Publish the shortlist workbook after the write succeeds" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+      <TryCatch.Try>
+        <Sequence DisplayName="Write then replace the request workbook" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <ui:WriteRange AddHeaders="True" DataTable="[dtExport]" DisplayName="Write the complete shortlist to the staged workbook" sap:VirtualizedContainerService.HintSize="449.6,278.4" sap2010:WorkflowViewState.IdRef="WriteRange_1" SheetName="[If(String.IsNullOrWhiteSpace(in_SheetName), &quot;RecommendedHotels&quot;, in_SheetName.Trim())]" StartingCell="A1" WorkbookPath="[stagedExcelPath]" />
+          <InvokeMethod DisplayName="Replace the request workbook with the completed file" MethodName="Move" TargetType="{x:Type sio:File}" sap2010:WorkflowViewState.IdRef="InvokeMethod_1">
+            <InArgument x:TypeArguments="x:String">[stagedExcelPath]</InArgument>
+            <InArgument x:TypeArguments="x:String">[out_ExcelFilePath]</InArgument>
+            <InArgument x:TypeArguments="x:Boolean">[True]</InArgument>
+          </InvokeMethod>
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Finally>
+        <If DisplayName="Remove a staged workbook left by a failed write" Condition="[System.IO.File.Exists(stagedExcelPath)]" sap2010:WorkflowViewState.IdRef="If_2">
+          <If.Then>
+            <InvokeMethod DisplayName="Delete only the temporary workbook" MethodName="Delete" TargetType="{x:Type sio:File}" sap2010:WorkflowViewState.IdRef="InvokeMethod_2">
+              <InArgument x:TypeArguments="x:String">[stagedExcelPath]</InArgument>
+            </InvokeMethod>
+          </If.Then>
+        </If>
+      </TryCatch.Finally>
+    </TryCatch>
     <Assign DisplayName="Set Top Hotel Name" sap:VirtualizedContainerService.HintSize="449.6,174.4" sap2010:WorkflowViewState.IdRef="Assign_3">
       <Assign.To>
         <OutArgument x:TypeArguments="x:String">[out_TopHotelName]</OutArgument>
       </Assign.To>
       <Assign.Value>
-        <InArgument x:TypeArguments="x:String">[dtExport.Rows(0)("HotelName").ToString()]</InArgument>
+        <InArgument x:TypeArguments="x:String">[in_dtTopHotels.Rows(0)("HotelName").ToString()]</InArgument>
       </Assign.Value>
     </Assign>
     <Assign DisplayName="Set Top Hotel Price" sap:VirtualizedContainerService.HintSize="449.6,174.4" sap2010:WorkflowViewState.IdRef="Assign_4">
@@ -173,7 +197,7 @@
         <OutArgument x:TypeArguments="x:Double">[out_TopHotelPrice]</OutArgument>
       </Assign.To>
       <Assign.Value>
-        <InArgument x:TypeArguments="x:Double">[CDbl(dtExport.Rows(0)("Price"))]</InArgument>
+        <InArgument x:TypeArguments="x:Double">[CDbl(in_dtTopHotels.Rows(0)("Price"))]</InArgument>
       </Assign.Value>
     </Assign>
     <Assign DisplayName="Set Top Hotel Address" sap:VirtualizedContainerService.HintSize="449.6,174.4" sap2010:WorkflowViewState.IdRef="Assign_5">
@@ -181,7 +205,7 @@
         <OutArgument x:TypeArguments="x:String">[out_TopHotelAddress]</OutArgument>
       </Assign.To>
       <Assign.Value>
-        <InArgument x:TypeArguments="x:String">[dtExport.Rows(0)("Address").ToString()]</InArgument>
+        <InArgument x:TypeArguments="x:String">[in_dtTopHotels.Rows(0)("Address").ToString()]</InArgument>
       </Assign.Value>
     </Assign>
     <ui:LogMessage DisplayName="Log Saved Shortlist" sap:VirtualizedContainerService.HintSize="449.6,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;[Request &quot; + in_RequestId + &quot;] SaveRecommendedHotels: Saved &quot; + dtExport.Rows.Count.ToString() + &quot; hotel(s) to '&quot; + out_ExcelFilePath + &quot;'. Top hotel: &quot; + out_TopHotelName + &quot;.&quot;]" />

@@ -101,7 +101,7 @@
       <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence sap2010:Annotation.AnnotationText="Validates and cleans raw hotel rows extracted from Booking.com.&#xA;Drops any hotel missing a valid name, URL, price (&gt; 0), review score (0 &lt; score &lt;= 10), or review count (&gt;= 0).&#xA;Throws BusinessRuleException if input is empty or zero valid hotels remain." DisplayName="CleanAndValidateHotels" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Reads the typed candidate table from ExtractCandidates and keeps complete hotel rows in site order.&#xA;Drops any hotel missing a valid name, URL, price (&gt; 0), review score (0 &lt; score &lt;= 10), or review count (&gt;= 0).&#xA;Throws BusinessRuleException if input is empty or zero valid hotels remain." DisplayName="CleanAndValidateHotels" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -116,7 +116,7 @@
         <InArgument x:TypeArguments="x:Int32">[0]</InArgument>
       </Assign.Value>
     </Assign>
-    <ui:BuildDataTable DataTable="[out_dtValidHotels]" DisplayName="Build Valid Hotels Schema" sap2010:WorkflowViewState.IdRef="BuildDataTable_1" TableInfo="&lt;NewDataSet&gt;&#xD;&#xA;  &lt;xs:schema id=&quot;NewDataSet&quot; xmlns=&quot;&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:msdata=&quot;urn:schemas-microsoft-com:xml-msdata&quot;&gt;&#xD;&#xA;    &lt;xs:element name=&quot;NewDataSet&quot; msdata:IsDataSet=&quot;true&quot; msdata:MainDataTable=&quot;TableName&quot; msdata:UseCurrentLocale=&quot;true&quot;&gt;&#xD;&#xA;      &lt;xs:complexType&gt;&#xD;&#xA;        &lt;xs:choice minOccurs=&quot;0&quot; maxOccurs=&quot;unbounded&quot;&gt;&#xD;&#xA;          &lt;xs:element name=&quot;TableName&quot;&gt;&#xD;&#xA;            &lt;xs:complexType&gt;&#xD;&#xA;              &lt;xs:sequence&gt;&#xD;&#xA;                &lt;xs:element name=&quot;HotelName&quot; msdata:Caption=&quot;&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;HotelUrl&quot; msdata:Caption=&quot;&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Price&quot; msdata:Caption=&quot;&quot; type=&quot;xs:double&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;ReviewScore&quot; msdata:Caption=&quot;&quot; type=&quot;xs:double&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;ReviewCount&quot; msdata:Caption=&quot;&quot; type=&quot;xs:int&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;              &lt;/xs:sequence&gt;&#xD;&#xA;            &lt;/xs:complexType&gt;&#xD;&#xA;          &lt;/xs:element&gt;&#xD;&#xA;        &lt;/xs:choice&gt;&#xD;&#xA;      &lt;/xs:complexType&gt;&#xD;&#xA;    &lt;/xs:element&gt;&#xD;&#xA;  &lt;/xs:schema&gt;&#xD;&#xA;&lt;/NewDataSet&gt;" />
+    <ui:BuildDataTable DataTable="[out_dtValidHotels]" DisplayName="Build Valid Hotels Schema" sap2010:WorkflowViewState.IdRef="BuildDataTable_1" TableInfo="&lt;NewDataSet&gt;&#xD;&#xA;  &lt;xs:schema id=&quot;NewDataSet&quot; xmlns=&quot;&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:msdata=&quot;urn:schemas-microsoft-com:xml-msdata&quot;&gt;&#xD;&#xA;    &lt;xs:element name=&quot;NewDataSet&quot; msdata:IsDataSet=&quot;true&quot; msdata:MainDataTable=&quot;TableName&quot; msdata:UseCurrentLocale=&quot;true&quot;&gt;&#xD;&#xA;      &lt;xs:complexType&gt;&#xD;&#xA;        &lt;xs:choice minOccurs=&quot;0&quot; maxOccurs=&quot;unbounded&quot;&gt;&#xD;&#xA;          &lt;xs:element name=&quot;TableName&quot;&gt;&#xD;&#xA;            &lt;xs:complexType&gt;&#xD;&#xA;              &lt;xs:sequence&gt;&#xD;&#xA;                &lt;xs:element name=&quot;HotelName&quot; msdata:Caption=&quot;&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;HotelUrl&quot; msdata:Caption=&quot;&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Price&quot; msdata:Caption=&quot;&quot; type=&quot;xs:decimal&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;ReviewScore&quot; msdata:Caption=&quot;&quot; type=&quot;xs:decimal&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;ReviewCount&quot; msdata:Caption=&quot;&quot; type=&quot;xs:int&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;              &lt;/xs:sequence&gt;&#xD;&#xA;            &lt;/xs:complexType&gt;&#xD;&#xA;          &lt;/xs:element&gt;&#xD;&#xA;        &lt;/xs:choice&gt;&#xD;&#xA;      &lt;/xs:complexType&gt;&#xD;&#xA;    &lt;/xs:element&gt;&#xD;&#xA;  &lt;/xs:schema&gt;&#xD;&#xA;&lt;/NewDataSet&gt;" />
     <If Condition="[in_dtHotels Is Nothing OrElse in_dtHotels.Rows.Count = 0]" DisplayName="Check Input Not Empty" sap2010:WorkflowViewState.IdRef="If_1">
       <If.Then>
         <Sequence DisplayName="Throw Empty Input BRE" sap2010:WorkflowViewState.IdRef="Sequence_2">
@@ -134,130 +134,14 @@
                   <DelegateInArgument x:TypeArguments="sd:DataRow" Name="CurrentRow" />
                 </ActivityAction.Argument>
                 <Sequence DisplayName="Validate Single Hotel Row" sap2010:WorkflowViewState.IdRef="Sequence_4">
-                  <Sequence.Variables>
-                    <Variable x:TypeArguments="x:String" Name="cleanHotelName" />
-                    <Variable x:TypeArguments="x:String" Name="cleanHotelUrl" />
-                    <Variable x:TypeArguments="x:String" Name="rawPrice" />
-                    <Variable x:TypeArguments="x:String" Name="rawScore" />
-                    <Variable x:TypeArguments="x:String" Name="rawReviews" />
-                    <Variable x:TypeArguments="x:Boolean" Name="okPrice" />
-                    <Variable x:TypeArguments="x:Boolean" Name="okScore" />
-                    <Variable x:TypeArguments="x:Boolean" Name="okReviews" />
-                    <Variable x:TypeArguments="x:Double" Name="parsedPrice" />
-                    <Variable x:TypeArguments="x:Double" Name="parsedScore" />
-                    <Variable x:TypeArguments="x:Int32" Name="parsedReviews" />
-                    <Variable x:TypeArguments="x:Boolean" Name="isValidRow" />
-                    <Variable x:TypeArguments="x:Double" Name="tmpDouble" />
-                    <Variable x:TypeArguments="x:Int32" Name="tmpInt" />
-                  </Sequence.Variables>
-                  <Assign DisplayName="Extract Clean HotelName" sap2010:WorkflowViewState.IdRef="Assign_2">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="x:String">[cleanHotelName]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="x:String">[If(CurrentRow("HotelName") Is Nothing OrElse IsDBNull(CurrentRow("HotelName")), "", CurrentRow("HotelName").ToString().Trim())]</InArgument>
-                    </Assign.Value>
-                  </Assign>
-                  <Assign DisplayName="Extract Clean HotelUrl" sap2010:WorkflowViewState.IdRef="Assign_3">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="x:String">[cleanHotelUrl]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="x:String">[If(CurrentRow("HotelUrl") Is Nothing OrElse IsDBNull(CurrentRow("HotelUrl")), "", CurrentRow("HotelUrl").ToString().Trim())]</InArgument>
-                    </Assign.Value>
-                  </Assign>
-                  <Assign DisplayName="Extract Raw Price" sap2010:WorkflowViewState.IdRef="Assign_4">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="x:String">[rawPrice]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="x:String">[If(CurrentRow("Price") Is Nothing OrElse IsDBNull(CurrentRow("Price")), "", CurrentRow("Price").ToString().Replace("EGP", "").Replace(",", "").Replace(ChrW(160), "").Trim())]</InArgument>
-                    </Assign.Value>
-                  </Assign>
-                  <Assign DisplayName="Extract Raw ReviewScore" sap2010:WorkflowViewState.IdRef="Assign_5">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="x:String">[rawScore]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="x:String">[If(CurrentRow("ReviewScore") Is Nothing OrElse IsDBNull(CurrentRow("ReviewScore")), "", CurrentRow("ReviewScore").ToString().Replace(",", ".").Trim())]</InArgument>
-                    </Assign.Value>
-                  </Assign>
-                  <Assign DisplayName="Extract Raw ReviewCount" sap2010:WorkflowViewState.IdRef="Assign_6">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="x:String">[rawReviews]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="x:String">[If(CurrentRow("ReviewCount") Is Nothing OrElse IsDBNull(CurrentRow("ReviewCount")), "", CurrentRow("ReviewCount").ToString().Replace(",", "").Replace("reviews", "").Replace("review", "").Trim())]</InArgument>
-                    </Assign.Value>
-                  </Assign>
-                  <Assign DisplayName="Check Price Parseable" sap2010:WorkflowViewState.IdRef="Assign_7">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="x:Boolean">[okPrice]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="x:Boolean">[Double.TryParse(rawPrice, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, tmpDouble)]</InArgument>
-                    </Assign.Value>
-                  </Assign>
-                  <Assign DisplayName="Check Score Parseable" sap2010:WorkflowViewState.IdRef="Assign_8">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="x:Boolean">[okScore]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="x:Boolean">[Double.TryParse(rawScore, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, tmpDouble)]</InArgument>
-                    </Assign.Value>
-                  </Assign>
-                  <Assign DisplayName="Check Reviews Parseable" sap2010:WorkflowViewState.IdRef="Assign_9">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="x:Boolean">[okReviews]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="x:Boolean">[Int32.TryParse(rawReviews, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, tmpInt)]</InArgument>
-                    </Assign.Value>
-                  </Assign>
-                  <Assign DisplayName="Assign Parsed Price" sap2010:WorkflowViewState.IdRef="Assign_10">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="x:Double">[parsedPrice]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="x:Double">[If(okPrice, Double.Parse(rawPrice, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture), 0.0)]</InArgument>
-                    </Assign.Value>
-                  </Assign>
-                  <Assign DisplayName="Assign Parsed Score" sap2010:WorkflowViewState.IdRef="Assign_11">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="x:Double">[parsedScore]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="x:Double">[If(okScore, Double.Parse(rawScore, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture), 0.0)]</InArgument>
-                    </Assign.Value>
-                  </Assign>
-                  <Assign DisplayName="Assign Parsed Reviews" sap2010:WorkflowViewState.IdRef="Assign_12">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="x:Int32">[parsedReviews]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="x:Int32">[If(okReviews, Int32.Parse(rawReviews, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture), -1)]</InArgument>
-                    </Assign.Value>
-                  </Assign>
-                  <Assign DisplayName="Evaluate Row Validity" sap2010:WorkflowViewState.IdRef="Assign_13">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="x:Boolean">[isValidRow]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="x:Boolean">[Not String.IsNullOrWhiteSpace(cleanHotelName) AndAlso Not String.IsNullOrWhiteSpace(cleanHotelUrl) AndAlso okPrice AndAlso parsedPrice &gt; 0 AndAlso okScore AndAlso parsedScore &gt; 0 AndAlso parsedScore &lt;= 10 AndAlso okReviews AndAlso parsedReviews &gt;= 0]</InArgument>
-                    </Assign.Value>
-                  </Assign>
-                  <If Condition="[isValidRow]" DisplayName="Add Valid Row or Increment Skipped" sap2010:WorkflowViewState.IdRef="If_2">
+                  <If Condition="[Not String.IsNullOrWhiteSpace(CurrentRow(&quot;HotelName&quot;).ToString()) AndAlso Not String.IsNullOrWhiteSpace(CurrentRow(&quot;HotelUrl&quot;).ToString()) AndAlso Not CurrentRow.IsNull(&quot;PriceEGP&quot;) AndAlso CDec(CurrentRow(&quot;PriceEGP&quot;)) &gt; 0D AndAlso Not CurrentRow.IsNull(&quot;ReviewScore&quot;) AndAlso CDec(CurrentRow(&quot;ReviewScore&quot;)) &gt; 0D AndAlso CDec(CurrentRow(&quot;ReviewScore&quot;)) &lt;= 10D AndAlso Not CurrentRow.IsNull(&quot;ReviewCount&quot;) AndAlso CInt(CurrentRow(&quot;ReviewCount&quot;)) &gt;= 0]" DisplayName="Keep hotels with complete, usable candidate fields" sap2010:WorkflowViewState.IdRef="If_2">
                     <If.Then>
-                      <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object() {cleanHotelName, cleanHotelUrl, parsedPrice, parsedScore, parsedReviews}]" DataTable="[out_dtValidHotels]" DisplayName="Add Valid Hotel Row" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
+                      <ui:AddDataRow ArrayRow="[New Object() {CurrentRow(&quot;HotelName&quot;).ToString().Trim(), CurrentRow(&quot;HotelUrl&quot;).ToString().Trim(), CDec(CurrentRow(&quot;PriceEGP&quot;)), CDec(CurrentRow(&quot;ReviewScore&quot;)), CInt(CurrentRow(&quot;ReviewCount&quot;))}]" DataTable="[out_dtValidHotels]" DisplayName="Add valid hotel in site order" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
                     </If.Then>
                     <If.Else>
-                      <Assign DisplayName="Increment Skipped Count" sap2010:WorkflowViewState.IdRef="Assign_14">
-                        <Assign.To>
-                          <OutArgument x:TypeArguments="x:Int32">[out_SkippedCount]</OutArgument>
-                        </Assign.To>
-                        <Assign.Value>
-                          <InArgument x:TypeArguments="x:Int32">[out_SkippedCount + 1]</InArgument>
-                        </Assign.Value>
+                      <Assign DisplayName="Count the skipped hotel" sap2010:WorkflowViewState.IdRef="Assign_14">
+                        <Assign.To><OutArgument x:TypeArguments="x:Int32">[out_SkippedCount]</OutArgument></Assign.To>
+                        <Assign.Value><InArgument x:TypeArguments="x:Int32">[out_SkippedCount + 1]</InArgument></Assign.Value>
                       </Assign>
                     </If.Else>
                   </If>

@@ -1,9 +1,15 @@
 <Activity mc:Ignorable="sap sap2010" x:Class="Process" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:d="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
-    <x:Property sap2010:Annotation.AnnotationText="Booking.com tab opened during initialization. Pass this to the search and extraction workflows." Name="in_BookingBrowser" Type="InArgument(ui:UiElement)" />
+    <x:Property sap2010:Annotation.AnnotationText="Booking.com tab opened during initialization. Reuse this tab for the search, extraction, and property addresses." Name="in_BookingBrowser" Type="InArgument(ui:UiElement)" />
     <x:Property sap2010:Annotation.AnnotationText="Transaction item to be processed." Name="in_TransactionItem" Type="InArgument(ui:QueueItem)" />
     <x:Property sap2010:Annotation.AnnotationText="Dictionary structure to store configuration data of the process (settings, constants and assets)." Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
     <x:Property sap2010:Annotation.AnnotationText="Unique rated Booking hotels in site order for the shortlist." Name="out_Candidates" Type="OutArgument(d:DataTable)" />
+    <x:Property Name="out_dtTopHotels" Type="OutArgument(d:DataTable)" />
+    <x:Property Name="out_RequestFolderPath" Type="OutArgument(x:String)" />
+    <x:Property Name="out_ExcelFilePath" Type="OutArgument(x:String)" />
+    <x:Property Name="out_TopHotelName" Type="OutArgument(x:String)" />
+    <x:Property Name="out_TopHotelPrice" Type="OutArgument(x:Double)" />
+    <x:Property Name="out_TopHotelAddress" Type="OutArgument(x:String)" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
@@ -82,10 +88,11 @@
       <AssemblyReference>WindowsBase</AssemblyReference>
     </scg:List>
   </TextExpression.ReferencesForImplementation>
-  <Sequence sap2010:Annotation.AnnotationText="Search Booking.com for one validated request and extract the rated candidates in site order. REFramework handles the transaction outcome." DisplayName="Process one hotel request" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Search Booking.com for one validated request, extract rated candidates, and save the ranked shortlist with property addresses. REFramework handles the transaction outcome." DisplayName="Process one hotel request" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="x:String" Name="requestId" />
       <Variable x:TypeArguments="x:String" Name="destination" />
+      <Variable x:TypeArguments="x:String" Name="criteria" />
       <Variable x:TypeArguments="s:DateTime" Name="checkIn" />
       <Variable x:TypeArguments="s:DateTime" Name="checkOut" />
       <Variable x:TypeArguments="x:Int32" Name="travellers" />
@@ -144,12 +151,31 @@
         <InArgument x:TypeArguments="x:Int32" x:Key="in_Rooms">[rooms]</InArgument>
       </ui:InvokeWorkflowFile.Arguments>
     </ui:InvokeWorkflowFile>
+    <Assign DisplayName="Read the queued selection criteria" sap2010:WorkflowViewState.IdRef="Assign_8">
+      <Assign.To><OutArgument x:TypeArguments="x:String">[criteria]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">[CStr(in_TransactionItem.SpecificContent("Criteria"))]</InArgument></Assign.Value>
+    </Assign>
     <ui:InvokeWorkflowFile DisplayName="Extract the rated Booking candidates" WorkflowFileName="Workflows\ExtractCandidates.xaml">
       <ui:InvokeWorkflowFile.Arguments>
         <InArgument x:TypeArguments="ui:UiElement" x:Key="in_BookingBrowser">[in_BookingBrowser]</InArgument>
         <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[requestId]</InArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="in_Criteria">[CStr(in_TransactionItem.SpecificContent("Criteria"))]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_Criteria">[criteria]</InArgument>
         <OutArgument x:TypeArguments="d:DataTable" x:Key="out_Candidates">[out_Candidates]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <ui:InvokeWorkflowFile DisplayName="Rank hotels, fetch addresses, and save the shortlist" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" WorkflowFileName="Workflows\ProcessHotelShortlist.xaml">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="d:DataTable" x:Key="in_dtHotels">[out_Candidates]</InArgument>
+        <InArgument x:TypeArguments="ui:UiElement" x:Key="in_BookingBrowser">[in_BookingBrowser]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_Criteria">[criteria]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[requestId]</InArgument>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+        <OutArgument x:TypeArguments="d:DataTable" x:Key="out_dtTopHotels">[out_dtTopHotels]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_RequestFolderPath">[out_RequestFolderPath]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_ExcelFilePath">[out_ExcelFilePath]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_TopHotelName">[out_TopHotelName]</OutArgument>
+        <OutArgument x:TypeArguments="x:Double" x:Key="out_TopHotelPrice">[out_TopHotelPrice]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_TopHotelAddress">[out_TopHotelAddress]</OutArgument>
       </ui:InvokeWorkflowFile.Arguments>
     </ui:InvokeWorkflowFile>
   </Sequence>

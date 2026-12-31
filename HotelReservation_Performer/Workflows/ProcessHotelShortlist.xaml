@@ -12,6 +12,7 @@
     <x:Property Name="out_TopHotelAddress" Type="OutArgument(x:String)" />
     <x:Property Name="out_SkippedCount" Type="OutArgument(x:Int32)" />
     <x:Property Name="out_RankedCount" Type="OutArgument(x:Int32)" />
+    <x:Property Name="in_BookingBrowser" Type="InArgument(ui:UiElement)" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
@@ -115,7 +116,6 @@
       <Variable x:TypeArguments="x:String" Name="outputBasePath" />
       <Variable x:TypeArguments="x:String" Name="excelFileName" />
       <Variable x:TypeArguments="x:String" Name="sheetName" />
-      <Variable x:TypeArguments="x:Int32" Name="topN" />
       <Variable x:TypeArguments="x:Int32" Name="pageTimeoutMs" />
     </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
@@ -148,14 +148,6 @@
         <InArgument x:TypeArguments="x:String">[If(in_Config IsNot Nothing AndAlso in_Config.ContainsKey("RecommendedHotelsSheetName") AndAlso Not String.IsNullOrWhiteSpace(in_Config("RecommendedHotelsSheetName").ToString()), in_Config("RecommendedHotelsSheetName").ToString().Trim(), "RecommendedHotels")]</InArgument>
       </Assign.Value>
     </Assign>
-    <Assign DisplayName="Read TopHotelsCount From Config" sap2010:WorkflowViewState.IdRef="Assign_4">
-      <Assign.To>
-        <OutArgument x:TypeArguments="x:Int32">[topN]</OutArgument>
-      </Assign.To>
-      <Assign.Value>
-        <InArgument x:TypeArguments="x:Int32">[If(in_Config IsNot Nothing AndAlso in_Config.ContainsKey("TopHotelsCount") AndAlso Not String.IsNullOrWhiteSpace(in_Config("TopHotelsCount").ToString()), CInt(in_Config("TopHotelsCount")), 3)]</InArgument>
-      </Assign.Value>
-    </Assign>
     <Assign DisplayName="Read BookingTimeoutMs From Config" sap2010:WorkflowViewState.IdRef="Assign_5">
       <Assign.To>
         <OutArgument x:TypeArguments="x:Int32">[pageTimeoutMs]</OutArgument>
@@ -178,13 +170,14 @@
         <InArgument x:TypeArguments="sd:DataTable" x:Key="in_dtValidHotels">[dtValidHotels]</InArgument>
         <InArgument x:TypeArguments="x:String" x:Key="in_Criteria">[in_Criteria]</InArgument>
         <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[in_RequestId]</InArgument>
-        <InArgument x:TypeArguments="x:Int32" x:Key="in_TopN">[topN]</InArgument>
+        <InArgument x:TypeArguments="x:Int32" x:Key="in_TopN">[3]</InArgument>
         <OutArgument x:TypeArguments="sd:DataTable" x:Key="out_dtTopHotels">[out_dtTopHotels]</OutArgument>
         <OutArgument x:TypeArguments="x:Int32" x:Key="out_RankedCount">[out_RankedCount]</OutArgument>
       </ui:InvokeWorkflowFile.Arguments>
     </ui:InvokeWorkflowFile>
     <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="3. FetchHotelAddresses" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" UnSafe="False" WorkflowFileName="Workflows\FetchHotelAddresses.xaml">
       <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="ui:UiElement" x:Key="in_BookingBrowser">[in_BookingBrowser]</InArgument>
         <InOutArgument x:TypeArguments="sd:DataTable" x:Key="io_dtTopHotels">[out_dtTopHotels]</InOutArgument>
         <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[in_RequestId]</InArgument>
         <InArgument x:TypeArguments="x:Int32" x:Key="in_PageTimeoutMs">[pageTimeoutMs]</InArgument>

@@ -103,7 +103,7 @@
       <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence sap2010:Annotation.AnnotationText="Ranks validated hotels by in_Criteria and selects the top in_TopN (default 3) hotels.&#xA;Cheapest: lowest Price ascending (tie-breaker: ReviewScore descending).&#xA;Quality: highest ReviewScore descending, then highest ReviewCount descending.&#xA;Adds an empty Address column ready for FetchHotelAddresses.xaml." DisplayName="RankTopHotels" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Ranks validated hotels by in_Criteria and selects the top in_TopN (default 3) hotels.&#xA;Cheapest: lowest full-stay price first. Exact ties keep Booking.com order.&#xA;Quality: highest ReviewScore descending, then highest ReviewCount descending. Exact ties keep Booking.com order.&#xA;Adds an empty Address column ready for FetchHotelAddresses.xaml." DisplayName="RankTopHotels" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="x:String" Name="normalizedCriteria" />
       <Variable x:TypeArguments="scg:List(sd:DataRow)" Name="rankedRows" />
@@ -128,7 +128,7 @@
         <InArgument x:TypeArguments="x:String">[If(in_Criteria Is Nothing, "", in_Criteria.Trim().ToLowerInvariant())]</InArgument>
       </Assign.Value>
     </Assign>
-    <ui:BuildDataTable DataTable="[out_dtTopHotels]" DisplayName="Build Top Hotels Schema" sap2010:WorkflowViewState.IdRef="BuildDataTable_1" TableInfo="&lt;NewDataSet&gt;&#xD;&#xA;  &lt;xs:schema id=&quot;NewDataSet&quot; xmlns=&quot;&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:msdata=&quot;urn:schemas-microsoft-com:xml-msdata&quot;&gt;&#xD;&#xA;    &lt;xs:element name=&quot;NewDataSet&quot; msdata:IsDataSet=&quot;true&quot; msdata:MainDataTable=&quot;TableName&quot; msdata:UseCurrentLocale=&quot;true&quot;&gt;&#xD;&#xA;      &lt;xs:complexType&gt;&#xD;&#xA;        &lt;xs:choice minOccurs=&quot;0&quot; maxOccurs=&quot;unbounded&quot;&gt;&#xD;&#xA;          &lt;xs:element name=&quot;TableName&quot;&gt;&#xD;&#xA;            &lt;xs:complexType&gt;&#xD;&#xA;              &lt;xs:sequence&gt;&#xD;&#xA;                &lt;xs:element name=&quot;HotelName&quot; msdata:Caption=&quot;&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;HotelUrl&quot; msdata:Caption=&quot;&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Price&quot; msdata:Caption=&quot;&quot; type=&quot;xs:double&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;ReviewScore&quot; msdata:Caption=&quot;&quot; type=&quot;xs:double&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;ReviewCount&quot; msdata:Caption=&quot;&quot; type=&quot;xs:int&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Address&quot; msdata:Caption=&quot;&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;              &lt;/xs:sequence&gt;&#xD;&#xA;            &lt;/xs:complexType&gt;&#xD;&#xA;          &lt;/xs:element&gt;&#xD;&#xA;        &lt;/xs:choice&gt;&#xD;&#xA;      &lt;/xs:complexType&gt;&#xD;&#xA;    &lt;/xs:element&gt;&#xD;&#xA;  &lt;/xs:schema&gt;&#xD;&#xA;&lt;/NewDataSet&gt;" />
+    <ui:BuildDataTable DataTable="[out_dtTopHotels]" DisplayName="Build Top Hotels Schema" sap2010:WorkflowViewState.IdRef="BuildDataTable_1" TableInfo="&lt;NewDataSet&gt;&#xD;&#xA;  &lt;xs:schema id=&quot;NewDataSet&quot; xmlns=&quot;&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:msdata=&quot;urn:schemas-microsoft-com:xml-msdata&quot;&gt;&#xD;&#xA;    &lt;xs:element name=&quot;NewDataSet&quot; msdata:IsDataSet=&quot;true&quot; msdata:MainDataTable=&quot;TableName&quot; msdata:UseCurrentLocale=&quot;true&quot;&gt;&#xD;&#xA;      &lt;xs:complexType&gt;&#xD;&#xA;        &lt;xs:choice minOccurs=&quot;0&quot; maxOccurs=&quot;unbounded&quot;&gt;&#xD;&#xA;          &lt;xs:element name=&quot;TableName&quot;&gt;&#xD;&#xA;            &lt;xs:complexType&gt;&#xD;&#xA;              &lt;xs:sequence&gt;&#xD;&#xA;                &lt;xs:element name=&quot;HotelName&quot; msdata:Caption=&quot;&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;HotelUrl&quot; msdata:Caption=&quot;&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Price&quot; msdata:Caption=&quot;&quot; type=&quot;xs:decimal&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;ReviewScore&quot; msdata:Caption=&quot;&quot; type=&quot;xs:decimal&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;ReviewCount&quot; msdata:Caption=&quot;&quot; type=&quot;xs:int&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Address&quot; msdata:Caption=&quot;&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xD;&#xA;              &lt;/xs:sequence&gt;&#xD;&#xA;            &lt;/xs:complexType&gt;&#xD;&#xA;          &lt;/xs:element&gt;&#xD;&#xA;        &lt;/xs:choice&gt;&#xD;&#xA;      &lt;/xs:complexType&gt;&#xD;&#xA;    &lt;/xs:element&gt;&#xD;&#xA;  &lt;/xs:schema&gt;&#xD;&#xA;&lt;/NewDataSet&gt;" />
     <ui:IfElseIfV2 Condition="[normalizedCriteria = &quot;cheapest&quot;]" DisplayName="Sort By Criteria" sap2010:WorkflowViewState.IdRef="IfElseIfV2_1">
       <ui:IfElseIfV2.Then>
         <Assign DisplayName="Rank By Cheapest" sap2010:WorkflowViewState.IdRef="Assign_2">
@@ -136,7 +136,7 @@
             <OutArgument x:TypeArguments="scg:List(sd:DataRow)">[rankedRows]</OutArgument>
           </Assign.To>
           <Assign.Value>
-            <InArgument x:TypeArguments="scg:List(sd:DataRow)">[in_dtValidHotels.Rows.Cast(Of System.Data.DataRow)().OrderBy(Function(r) CDbl(r("Price"))).ThenByDescending(Function(r) CDbl(r("ReviewScore"))).ThenByDescending(Function(r) CInt(r("ReviewCount"))).ToList()]</InArgument>
+            <InArgument x:TypeArguments="scg:List(sd:DataRow)">[in_dtValidHotels.Rows.Cast(Of System.Data.DataRow)().OrderBy(Function(r) CDec(r("Price"))).ToList()]</InArgument>
           </Assign.Value>
         </Assign>
       </ui:IfElseIfV2.Then>
@@ -149,7 +149,7 @@
                   <OutArgument x:TypeArguments="scg:List(sd:DataRow)">[rankedRows]</OutArgument>
                 </Assign.To>
                 <Assign.Value>
-                  <InArgument x:TypeArguments="scg:List(sd:DataRow)">[in_dtValidHotels.Rows.Cast(Of System.Data.DataRow)().OrderByDescending(Function(r) CDbl(r("ReviewScore"))).ThenByDescending(Function(r) CInt(r("ReviewCount"))).ThenBy(Function(r) CDbl(r("Price"))).ToList()]</InArgument>
+                  <InArgument x:TypeArguments="scg:List(sd:DataRow)">[in_dtValidHotels.Rows.Cast(Of System.Data.DataRow)().OrderByDescending(Function(r) CDec(r("ReviewScore"))).ThenByDescending(Function(r) CInt(r("ReviewCount"))).ToList()]</InArgument>
                 </Assign.Value>
               </Assign>
             </ui:IfElseIfBlock.Then>
@@ -163,26 +163,26 @@
         </Sequence>
       </ui:IfElseIfV2.Else>
     </ui:IfElseIfV2>
-    <If Condition="[rankedRows.Count &lt; in_TopN]" DisplayName="Warn If Fewer Than TopN" sap2010:WorkflowViewState.IdRef="If_2">
-      <If.Then>
-        <ui:LogMessage DisplayName="Log Fewer Than TopN Warning" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Warn" Message="[&quot;[Request &quot; + in_RequestId + &quot;] RankTopHotels: Only &quot; + rankedRows.Count.ToString() + &quot; valid hotel(s) found (expected &quot; + in_TopN.ToString() + &quot;).&quot;]" />
-      </If.Then>
-    </If>
-    <Assign DisplayName="Compute Take Limit" sap2010:WorkflowViewState.IdRef="Assign_4">
+    <Assign DisplayName="Determine the required shortlist size" sap2010:WorkflowViewState.IdRef="Assign_4">
       <Assign.To>
         <OutArgument x:TypeArguments="x:Int32">[takeLimit]</OutArgument>
       </Assign.To>
       <Assign.Value>
-        <InArgument x:TypeArguments="x:Int32">[Math.Min(If(in_TopN &gt; 0, in_TopN, 3), rankedRows.Count)]</InArgument>
+        <InArgument x:TypeArguments="x:Int32">[If(in_TopN &gt; 0, in_TopN, 3)]</InArgument>
       </Assign.Value>
     </Assign>
+    <If Condition="[rankedRows.Count &lt; takeLimit]" DisplayName="Require a complete shortlist" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Throw DisplayName="Report insufficient valid hotels" sap2010:WorkflowViewState.IdRef="Throw_3" Exception="[New UiPath.Core.BusinessRuleException(&quot;[&quot; &amp; in_RequestId &amp; &quot;] Only &quot; &amp; rankedRows.Count.ToString() &amp; &quot; valid hotels found. &quot; &amp; takeLimit.ToString() &amp; &quot; are required.&quot;)]" />
+      </If.Then>
+    </If>
     <ui:ForEach x:TypeArguments="sd:DataRow" CurrentIndex="{x:Null}" DisplayName="Populate Top Hotels Table" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[rankedRows.Take(takeLimit)]">
       <ui:ForEach.Body>
         <ActivityAction x:TypeArguments="sd:DataRow">
           <ActivityAction.Argument>
             <DelegateInArgument x:TypeArguments="sd:DataRow" Name="currentHotel" />
           </ActivityAction.Argument>
-          <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object() {currentHotel(&quot;HotelName&quot;).ToString(), currentHotel(&quot;HotelUrl&quot;).ToString(), CDbl(currentHotel(&quot;Price&quot;)), CDbl(currentHotel(&quot;ReviewScore&quot;)), CInt(currentHotel(&quot;ReviewCount&quot;)), &quot;&quot;}]" DataTable="[out_dtTopHotels]" DisplayName="Add Ranked Hotel Row" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
+          <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object() {currentHotel(&quot;HotelName&quot;).ToString(), currentHotel(&quot;HotelUrl&quot;).ToString(), CDec(currentHotel(&quot;Price&quot;)), CDec(currentHotel(&quot;ReviewScore&quot;)), CInt(currentHotel(&quot;ReviewCount&quot;)), &quot;&quot;}]" DataTable="[out_dtTopHotels]" DisplayName="Add Ranked Hotel Row" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
         </ActivityAction>
       </ui:ForEach.Body>
     </ui:ForEach>
