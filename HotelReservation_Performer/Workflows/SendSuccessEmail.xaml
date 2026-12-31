@@ -1,0 +1,251 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="SendSuccessEmail" xmlns:sn="clr-namespace:System.Net;assembly=System.Net.Primitives" xmlns:ss="clr-namespace:System.Security;assembly=System.Private.CoreLib" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:d="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_RequestId" Type="InArgument(x:String)" />
+    <x:Property Name="in_TravellerName" Type="InArgument(x:String)" />
+    <x:Property Name="in_TravellerEmail" Type="InArgument(x:String)" />
+    <x:Property Name="in_ExcelFilePath" Type="InArgument(x:String)" />
+    <x:Property Name="in_InvoicePath" Type="InArgument(x:String)" />
+    <x:Property Name="in_RequestFolderPath" Type="InArgument(x:String)" />
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+  </x:Members>
+  <VisualBasic.Settings><x:Null /></VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="50">
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Expressions</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Activities.Validation</x:String>
+      <x:String>System.Activities.XamlIntegration</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Diagnostics</x:String>
+      <x:String>System.Drawing</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Net</x:String>
+      <x:String>System.Net.Mail</x:String>
+      <x:String>System.Runtime.InteropServices</x:String>
+      <x:String>System.Runtime.Serialization</x:String>
+      <x:String>System.Windows.Forms</x:String>
+      <x:String>System.Windows.Markup</x:String>
+      <x:String>System.Xml</x:String>
+      <x:String>System.Xml.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="40">
+      <AssemblyReference>Microsoft.Bcl.AsyncInterfaces</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>PresentationCore</AssemblyReference>
+      <AssemblyReference>PresentationFramework</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.ComponentModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.Composition</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Configuration.ConfigurationManager</AssemblyReference>
+      <AssemblyReference>System.Console</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Drawing</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Net.Sockets</AssemblyReference>
+      <AssemblyReference>System.Net.Mail</AssemblyReference>
+      <AssemblyReference>System.Net.Primitives</AssemblyReference>
+      <AssemblyReference>System.Memory</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Private.Uri</AssemblyReference>
+      <AssemblyReference>System.Runtime.Serialization</AssemblyReference>
+      <AssemblyReference>System.Security.Permissions</AssemblyReference>
+      <AssemblyReference>System.ServiceModel</AssemblyReference>
+      <AssemblyReference>System.ValueTuple</AssemblyReference>
+      <AssemblyReference>System.Windows.Forms</AssemblyReference>
+      <AssemblyReference>System.Xaml</AssemblyReference>
+      <AssemblyReference>System.Xml</AssemblyReference>
+      <AssemblyReference>System.Xml.Linq</AssemblyReference>
+      <AssemblyReference>UiPath.Excel</AssemblyReference>
+      <AssemblyReference>UiPath.OCR.Activities.Design</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities.Design</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationCore</AssemblyReference>
+      <AssemblyReference>UiPath.Workflow</AssemblyReference>
+      <AssemblyReference>WindowsBase</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Send the traveller's hotel shortlist and invoice" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="subject" />
+      <Variable x:TypeArguments="x:String" Name="body" />
+      <Variable x:TypeArguments="s:String[]" Name="attachments" />
+      <Variable x:TypeArguments="x:String" Name="mailBase" />
+      <Variable x:TypeArguments="x:String" Name="senderAddress" />
+      <Variable x:TypeArguments="sn:NetworkCredential" Name="smtpCredential" />
+      <Variable x:TypeArguments="x:String" Name="smtpHost" />
+    </Sequence.Variables>
+    <If Condition="[Not File.Exists(in_ExcelFilePath) OrElse New FileInfo(in_ExcelFilePath).Length = 0]" DisplayName="Check RecommendedHotels.xlsx exists and is nonempty" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <Throw DisplayName="Report missing or empty RecommendedHotels.xlsx" sap2010:WorkflowViewState.IdRef="Throw_1" Exception="[New IOException(&quot;Missing or empty RecommendedHotels.xlsx: &quot; &amp; in_ExcelFilePath)]" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[Not File.Exists(in_InvoicePath) OrElse New FileInfo(in_InvoicePath).Length = 0]" DisplayName="Check Invoice.pdf exists and is nonempty" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_3">
+          <Throw DisplayName="Report missing or empty Invoice.pdf" sap2010:WorkflowViewState.IdRef="Throw_2" Exception="[New IOException(&quot;Missing or empty Invoice.pdf: &quot; &amp; in_InvoicePath)]" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign DisplayName="Set request subject" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To><OutArgument x:TypeArguments="x:String">[subject]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">["Request " &amp; in_RequestId &amp; ": hotel recommendations and invoice"]</InArgument></Assign.Value>
+    </Assign>
+    <Assign DisplayName="Greet the traveller and describe both attachments" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To><OutArgument x:TypeArguments="x:String">[body]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">["Dear " &amp; in_TravellerName.Trim() &amp; "," &amp; Environment.NewLine &amp; Environment.NewLine &amp; "Your hotel shortlist and invoice are attached." &amp; Environment.NewLine &amp; Environment.NewLine &amp; "Kind regards," &amp; Environment.NewLine &amp; "Hotel Reservations"]</InArgument></Assign.Value>
+    </Assign>
+    <Assign DisplayName="Attach the shortlist and invoice" sap2010:WorkflowViewState.IdRef="Assign_3">
+      <Assign.To><OutArgument x:TypeArguments="s:String[]">[attachments]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="s:String[]">[New String() {in_ExcelFilePath, in_InvoicePath}]</InArgument></Assign.Value>
+    </Assign>
+    <Assign DisplayName="Identify the send by queue folder, queue and request" sap2010:WorkflowViewState.IdRef="Assign_4">
+      <Assign.To><OutArgument x:TypeArguments="x:String">[mailBase]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">[Path.Combine(in_RequestFolderPath, "Success-" &amp; Uri.EscapeDataString(CStr(in_Config("OrchestratorQueueFolder"))) &amp; "+" &amp; Uri.EscapeDataString(CStr(in_Config("OrchestratorQueueName"))) &amp; "+" &amp; Uri.EscapeDataString(in_RequestId))]</InArgument></Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Log delivery check" Level="Info" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Checking success email for request &quot; &amp; in_RequestId]" />
+    <If Condition="[Not File.Exists(mailBase &amp; &quot;.sent&quot;)]" DisplayName="Skip SMTP for a confirmed send" sap2010:WorkflowViewState.IdRef="If_3">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_4">
+          <If Condition="[File.Exists(mailBase &amp; &quot;.pending&quot;)]" DisplayName="Check for an unconfirmed previous attempt" sap2010:WorkflowViewState.IdRef="If_5">
+            <If.Then>
+              <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_7">
+                <Throw DisplayName="Prevent an unverified resend" Exception="[New IOException(&quot;Unconfirmed SMTP delivery. Check Sent Items for request &quot; &amp; in_RequestId)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
+              </Sequence>
+            </If.Then>
+          </If>
+          <Assign DisplayName="Read the configured SMTP host" sap2010:WorkflowViewState.IdRef="Assign_5">
+            <Assign.To><OutArgument x:TypeArguments="x:String">[smtpHost]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:String">[CStr(in_Config("SmtpHost")).Trim()]</InArgument></Assign.Value>
+          </Assign>
+          <If Condition="[smtpHost = &quot;127.0.0.1&quot;]" DisplayName="Use a synthetic sender only for loopback SMTP" sap2010:WorkflowViewState.IdRef="If_4">
+            <If.Then>
+              <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                <Assign DisplayName="Set local test sender" sap2010:WorkflowViewState.IdRef="Assign_6">
+                  <Assign.To><OutArgument x:TypeArguments="x:String">[senderAddress]</OutArgument></Assign.To>
+                  <Assign.Value><InArgument x:TypeArguments="x:String">["robot@example.test"]</InArgument></Assign.Value>
+                </Assign>
+              </Sequence>
+            </If.Then>
+            <If.Else>
+              <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                <Sequence.Variables>
+                  <Variable x:TypeArguments="ss:SecureString" Name="password" />
+                </Sequence.Variables>
+                <ui:GetRobotCredential DisplayName="Get the sender credential from Orchestrator" sap2010:WorkflowViewState.IdRef="GetRobotCredential_1"
+                  AssetName="[CStr(in_Config(&quot;EmailCredentialAsset&quot;))]" FolderPath="[CStr(in_Config(&quot;OrchestratorQueueFolder&quot;))]"
+                  Username="[senderAddress]" Password="[password]" />
+                <ui:InvokeCode DisplayName="Prepare the secure SMTP credential" sap2010:WorkflowViewState.IdRef="InvokeCode_3" Language="VBNet"
+                  Code="out_Credential = New System.Net.NetworkCredential(sender, secret)">
+                  <ui:InvokeCode.Arguments>
+                    <InArgument x:TypeArguments="x:String" x:Key="sender">[senderAddress]</InArgument>
+                    <InArgument x:TypeArguments="ss:SecureString" x:Key="secret">[password]</InArgument>
+                    <OutArgument x:TypeArguments="sn:NetworkCredential" x:Key="out_Credential">[smtpCredential]</OutArgument>
+                  </ui:InvokeCode.Arguments>
+                </ui:InvokeCode>
+              </Sequence>
+            </If.Else>
+          </If>
+          <ui:InvokeCode DisplayName="Submit one message and record SMTP acceptance" sap2010:WorkflowViewState.IdRef="InvokeCode_1" Language="VBNet"
+            Code="Directory.CreateDirectory(Path.GetDirectoryName(prefix))&#xA;
+          Dim pending = prefix &amp; &quot;.pending&quot;&#xA;
+          Using message As New MailMessage(), client As New SmtpClient(host, port)&#xA;
+              message.From = New MailAddress(sender)&#xA;
+              message.To.Add(New MailAddress(recipient))&#xA;
+              message.Subject = title&#xA;
+              message.Body = content&#xA;
+              For Each item As String In files&#xA;
+                  message.Attachments.Add(New Attachment(item))&#xA;
+              Next&#xA;
+              If host &lt;&gt; &quot;127.0.0.1&quot; Then&#xA;
+                  client.EnableSsl = True&#xA;
+                  client.Credentials = credential&#xA;
+              End If&#xA;
+              ' Reserve the send before SMTP. An interrupted send must be reconciled, never blindly replayed.&#xA;
+              Using receipt As New StreamWriter(New FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None))&#xA;
+                  receipt.WriteLine(sender)&#xA;
+                  For Each item As String In files&#xA;
+                      receipt.WriteLine(Path.GetFileName(item))&#xA;
+                  Next&#xA;
+              End Using&#xA;
+              If File.Exists(prefix &amp; &quot;.sent&quot;) Then&#xA;
+                  File.Delete(pending)&#xA;
+                  Return&#xA;
+              End If&#xA;
+              Try&#xA;
+                  client.Send(message)&#xA;
+              Catch ex As SmtpException When CInt(ex.StatusCode) &gt;= 400 OrElse (TypeOf ex.InnerException Is System.Net.Sockets.SocketException AndAlso DirectCast(ex.InnerException, System.Net.Sockets.SocketException).SocketErrorCode = System.Net.Sockets.SocketError.ConnectionRefused)&#xA;
+                  ' Explicit rejection or failed connection: no delivery to this single recipient.&#xA;
+                  File.Delete(pending)&#xA;
+                  Throw&#xA;
+              End Try&#xA;
+              File.Move(pending, prefix &amp; &quot;.sent&quot;)&#xA;
+          End Using">
+            <ui:InvokeCode.Arguments>
+              <InArgument x:TypeArguments="x:String" x:Key="prefix">[mailBase]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="sender">[senderAddress]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="recipient">[in_TravellerEmail]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="title">[subject]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="content">[body]</InArgument>
+              <InArgument x:TypeArguments="s:String[]" x:Key="files">[attachments]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="host">[smtpHost]</InArgument>
+              <InArgument x:TypeArguments="x:Int32" x:Key="port">[CInt(in_Config("SmtpPort"))]</InArgument>
+              <InArgument x:TypeArguments="sn:NetworkCredential" x:Key="credential">[smtpCredential]</InArgument>
+            </ui:InvokeCode.Arguments>
+          </ui:InvokeCode>
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:InvokeCode DisplayName="Publish the email copy independently of SMTP" sap2010:WorkflowViewState.IdRef="InvokeCode_2" Language="VBNet"
+      Code="Dim archive = prefix &amp; &quot;.eml&quot;&#xA;
+    If Not File.Exists(archive) OrElse New FileInfo(archive).Length = 0 Then&#xA;
+        Dim sender = File.ReadLines(prefix &amp; &quot;.sent&quot;).First()&#xA;
+        Dim staging = Directory.CreateDirectory(prefix &amp; &quot;.&quot; &amp; Guid.NewGuid().ToString(&quot;N&quot;))&#xA;
+        Try&#xA;
+            Using copy As New MailMessage(sender, recipient, title, content), pickup As New SmtpClient()&#xA;
+                For Each item As String In files&#xA;
+                    copy.Attachments.Add(New Attachment(item))&#xA;
+                Next&#xA;
+                pickup.DeliveryMethod = SmtpDeliveryMethod.SpecifiedPickupDirectory&#xA;
+                pickup.PickupDirectoryLocation = staging.FullName&#xA;
+                pickup.Send(copy)&#xA;
+            End Using&#xA;
+            File.Move(staging.GetFiles(&quot;*.eml&quot;).Single().FullName, archive, True)&#xA;
+        Finally&#xA;
+            staging.Delete(True)&#xA;
+        End Try&#xA;
+    End If">
+      <ui:InvokeCode.Arguments>
+        <InArgument x:TypeArguments="x:String" x:Key="prefix">[mailBase]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="recipient">[in_TravellerEmail]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="title">[subject]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="content">[body]</InArgument>
+        <InArgument x:TypeArguments="s:String[]" x:Key="files">[attachments]</InArgument>
+      </ui:InvokeCode.Arguments>
+    </ui:InvokeCode>
+    <ui:LogMessage DisplayName="Log email completion" Level="Info" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;Success email confirmed and archived for request &quot; &amp; in_RequestId]" />
+  </Sequence>
+</Activity>

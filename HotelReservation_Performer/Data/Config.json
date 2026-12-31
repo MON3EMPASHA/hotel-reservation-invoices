@@ -5,6 +5,9 @@
     "OrchestratorQueueName": "HotelRequests",
     "OrchestratorQueueFolder": "Shared",
     "OutputFolder": "..\\Output",
+    "SmtpHost": "smtp.gmail.com",
+    "SmtpPort": 587,
+    "EmailCredentialAsset": "RobotEmail",
     "EnableQueueProcessing": false
   },
   "Constants": {

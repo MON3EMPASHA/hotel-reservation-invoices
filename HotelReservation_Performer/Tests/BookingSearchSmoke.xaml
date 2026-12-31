@@ -71,6 +71,7 @@
                   <ui:InvokeWorkflowFile.Arguments>
                     <InArgument x:TypeArguments="ui:UiElement" x:Key="in_BookingBrowser">[bookingTab]</InArgument>
                     <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[config]</InArgument>
+                    <InArgument x:TypeArguments="x:Boolean" x:Key="in_SearchOnly">[True]</InArgument>
                     <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[testRequest]</InArgument>
                     <OutArgument x:TypeArguments="d:DataTable" x:Key="out_Candidates">[dt_Candidates]</OutArgument>
                     <OutArgument x:TypeArguments="d:DataTable" x:Key="out_dtTopHotels">[dt_TopHotels]</OutArgument>

@@ -1,5 +1,6 @@
 <Activity mc:Ignorable="sap sap2010" x:Class="Process" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:d="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
+    <x:Property Name="in_SearchOnly" Type="InArgument(x:Boolean)" sap2010:Annotation.AnnotationText="Only for the standalone Booking search smoke test." />
     <x:Property sap2010:Annotation.AnnotationText="Booking.com tab opened during initialization. Reuse this tab for the search, extraction, and property addresses." Name="in_BookingBrowser" Type="InArgument(ui:UiElement)" />
     <x:Property sap2010:Annotation.AnnotationText="Transaction item to be processed." Name="in_TransactionItem" Type="InArgument(ui:QueueItem)" />
     <x:Property sap2010:Annotation.AnnotationText="Dictionary structure to store configuration data of the process (settings, constants and assets)." Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
@@ -88,7 +89,7 @@
       <AssemblyReference>WindowsBase</AssemblyReference>
     </scg:List>
   </TextExpression.ReferencesForImplementation>
-  <Sequence sap2010:Annotation.AnnotationText="Search Booking.com for one validated request, extract rated candidates, and save the ranked shortlist with property addresses. REFramework handles the transaction outcome." DisplayName="Process one hotel request" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Search Booking.com for one validated request, extract rated candidates, save the shortlist, create the invoice and send both files. REFramework handles the transaction outcome." DisplayName="Process one hotel request" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="x:String" Name="requestId" />
       <Variable x:TypeArguments="x:String" Name="destination" />
@@ -97,6 +98,10 @@
       <Variable x:TypeArguments="s:DateTime" Name="checkOut" />
       <Variable x:TypeArguments="x:Int32" Name="travellers" />
       <Variable x:TypeArguments="x:Int32" Name="rooms" />
+      <Variable x:TypeArguments="x:String" Name="travellerName" />
+      <Variable x:TypeArguments="x:String" Name="travellerEmail" />
+      <Variable x:TypeArguments="x:String" Name="invoicePath" />
+      <Variable x:TypeArguments="x:String" Name="receiptPath" />
     </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
@@ -108,75 +113,160 @@
       <Assign.To><OutArgument x:TypeArguments="x:String">[requestId]</OutArgument></Assign.To>
       <Assign.Value><InArgument x:TypeArguments="x:String">[in_TransactionItem.Reference]</InArgument></Assign.Value>
     </Assign>
-    <Assign DisplayName="Read the queued check-in date">
-      <Assign.To><OutArgument x:TypeArguments="s:DateTime">[checkIn]</OutArgument></Assign.To>
-      <Assign.Value><InArgument x:TypeArguments="s:DateTime">[DateTime.ParseExact(CStr(in_TransactionItem.SpecificContent("CheckIn")), "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)]</InArgument></Assign.Value>
-    </Assign>
-    <Assign DisplayName="Read the queued check-out date">
-      <Assign.To><OutArgument x:TypeArguments="s:DateTime">[checkOut]</OutArgument></Assign.To>
-      <Assign.Value><InArgument x:TypeArguments="s:DateTime">[DateTime.ParseExact(CStr(in_TransactionItem.SpecificContent("CheckOut")), "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)]</InArgument></Assign.Value>
-    </Assign>
-    <Assign DisplayName="Read the queued traveller count">
-      <Assign.To><OutArgument x:TypeArguments="x:Int32">[travellers]</OutArgument></Assign.To>
-      <Assign.Value><InArgument x:TypeArguments="x:Int32">[Convert.ToInt32(in_TransactionItem.SpecificContent("Travellers"), Globalization.CultureInfo.InvariantCulture)]</InArgument></Assign.Value>
-    </Assign>
-    <Assign DisplayName="Read the queued room count">
-      <Assign.To><OutArgument x:TypeArguments="x:Int32">[rooms]</OutArgument></Assign.To>
-      <Assign.Value><InArgument x:TypeArguments="x:Int32">[Convert.ToInt32(in_TransactionItem.SpecificContent("Rooms"), Globalization.CultureInfo.InvariantCulture)]</InArgument></Assign.Value>
-    </Assign>
-    <If DisplayName="Check for an expired stay or excess rooms" Condition="[checkIn &lt; DateTime.Today OrElse rooms &gt; travellers]">
+    <If Condition="[Not in_SearchOnly]" DisplayName="Read delivery details for a live transaction" sap2010:WorkflowViewState.IdRef="If_1">
       <If.Then>
-        <Sequence DisplayName="Reject invalid booking parameters">
-          <Throw DisplayName="Report the booking business exception" Exception="[New UiPath.Core.BusinessRuleException(&quot;[&quot; &amp; requestId &amp; &quot;] &quot; &amp; String.Join(&quot;; &quot;, New String() {If(checkIn &lt; DateTime.Today, &quot;Check-in must be today or later&quot;, Nothing), If(rooms &gt; travellers, &quot;Rooms cannot exceed travellers&quot;, Nothing)}.Where(Function(reason) reason IsNot Nothing)))]" />
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_3">
+          <Assign DisplayName="Join the queued first and last names" sap2010:WorkflowViewState.IdRef="Assign_9">
+            <Assign.To><OutArgument x:TypeArguments="x:String">[travellerName]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:String">[CStr(in_TransactionItem.SpecificContent("FirstName")).Trim() &amp; " " &amp; CStr(in_TransactionItem.SpecificContent("LastName")).Trim()]</InArgument></Assign.Value>
+          </Assign>
+          <Assign DisplayName="Read the traveller email address" sap2010:WorkflowViewState.IdRef="Assign_10">
+            <Assign.To><OutArgument x:TypeArguments="x:String">[travellerEmail]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:String">[CStr(in_TransactionItem.SpecificContent("Email")).Trim()]</InArgument></Assign.Value>
+          </Assign>
+          <Assign DisplayName="Locate the original request folder" sap2010:WorkflowViewState.IdRef="Assign_11">
+            <Assign.To><OutArgument x:TypeArguments="x:String">[out_RequestFolderPath]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:String">[Path.Combine(CStr(in_Config("OutputFolder")).Trim(), "Request No " &amp; requestId.Trim())]</InArgument></Assign.Value>
+          </Assign>
+          <Assign DisplayName="Locate any confirmed send for this request" sap2010:WorkflowViewState.IdRef="Assign_12">
+            <Assign.To><OutArgument x:TypeArguments="x:String">[receiptPath]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:String">[Path.Combine(out_RequestFolderPath, "Success-" &amp; Uri.EscapeDataString(CStr(in_Config("OrchestratorQueueFolder"))) &amp; "+" &amp; Uri.EscapeDataString(CStr(in_Config("OrchestratorQueueName"))) &amp; "+" &amp; Uri.EscapeDataString(requestId)) &amp; ".sent"]</InArgument></Assign.Value>
+          </Assign>
+          <If Condition="[File.Exists(Path.ChangeExtension(receiptPath, &quot;.pending&quot;)) AndAlso Not File.Exists(receiptPath)]" DisplayName="Protect an uncertain SMTP result before regenerating files" sap2010:WorkflowViewState.IdRef="If_5">
+            <If.Then>
+              <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_8">
+                <Throw DisplayName="Require reconciliation before another send" sap2010:WorkflowViewState.IdRef="Throw_2" Exception="[New IOException(&quot;Check Sent Items for request &quot; &amp; requestId &amp; &quot; before retrying an unconfirmed delivery.&quot;)]" />
+              </Sequence>
+            </If.Then>
+          </If>
         </Sequence>
       </If.Then>
     </If>
-    <Assign DisplayName="Read and trim the queued destination">
-      <Assign.To><OutArgument x:TypeArguments="x:String">[destination]</OutArgument></Assign.To>
-      <Assign.Value><InArgument x:TypeArguments="x:String">[Convert.ToString(in_TransactionItem.SpecificContent("Destination")).Trim()]</InArgument></Assign.Value>
-    </Assign>
-    <Assign DisplayName="Normalize known destination names">
-      <Assign.To><OutArgument x:TypeArguments="x:String">[destination]</OutArgument></Assign.To>
-      <Assign.Value><InArgument x:TypeArguments="x:String">[If(String.Equals(destination, "Instanbul", StringComparison.OrdinalIgnoreCase), "Istanbul", If(String.Equals(destination, "Mecca", StringComparison.OrdinalIgnoreCase), "Makkah", destination))]</InArgument></Assign.Value>
-    </Assign>
-    <ui:InvokeWorkflowFile DisplayName="Search Booking.com for this request" WorkflowFileName="Workflows\SubmitBookingSearch.xaml">
-      <ui:InvokeWorkflowFile.Arguments>
-        <InArgument x:TypeArguments="ui:UiElement" x:Key="in_BookingBrowser">[in_BookingBrowser]</InArgument>
-        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[requestId]</InArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="in_Destination">[destination]</InArgument>
-        <InArgument x:TypeArguments="s:DateTime" x:Key="in_CheckIn">[checkIn]</InArgument>
-        <InArgument x:TypeArguments="s:DateTime" x:Key="in_CheckOut">[checkOut]</InArgument>
-        <InArgument x:TypeArguments="x:Int32" x:Key="in_Travellers">[travellers]</InArgument>
-        <InArgument x:TypeArguments="x:Int32" x:Key="in_Rooms">[rooms]</InArgument>
-      </ui:InvokeWorkflowFile.Arguments>
-    </ui:InvokeWorkflowFile>
-    <Assign DisplayName="Read the queued selection criteria" sap2010:WorkflowViewState.IdRef="Assign_8">
-      <Assign.To><OutArgument x:TypeArguments="x:String">[criteria]</OutArgument></Assign.To>
-      <Assign.Value><InArgument x:TypeArguments="x:String">[CStr(in_TransactionItem.SpecificContent("Criteria"))]</InArgument></Assign.Value>
-    </Assign>
-    <ui:InvokeWorkflowFile DisplayName="Extract the rated Booking candidates" WorkflowFileName="Workflows\ExtractCandidates.xaml">
-      <ui:InvokeWorkflowFile.Arguments>
-        <InArgument x:TypeArguments="ui:UiElement" x:Key="in_BookingBrowser">[in_BookingBrowser]</InArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[requestId]</InArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="in_Criteria">[criteria]</InArgument>
-        <OutArgument x:TypeArguments="d:DataTable" x:Key="out_Candidates">[out_Candidates]</OutArgument>
-      </ui:InvokeWorkflowFile.Arguments>
-    </ui:InvokeWorkflowFile>
-    <ui:InvokeWorkflowFile DisplayName="Rank hotels, fetch addresses, and save the shortlist" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" WorkflowFileName="Workflows\ProcessHotelShortlist.xaml">
-      <ui:InvokeWorkflowFile.Arguments>
-        <InArgument x:TypeArguments="d:DataTable" x:Key="in_dtHotels">[out_Candidates]</InArgument>
-        <InArgument x:TypeArguments="ui:UiElement" x:Key="in_BookingBrowser">[in_BookingBrowser]</InArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="in_Criteria">[criteria]</InArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[requestId]</InArgument>
-        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
-        <OutArgument x:TypeArguments="d:DataTable" x:Key="out_dtTopHotels">[out_dtTopHotels]</OutArgument>
-        <OutArgument x:TypeArguments="x:String" x:Key="out_RequestFolderPath">[out_RequestFolderPath]</OutArgument>
-        <OutArgument x:TypeArguments="x:String" x:Key="out_ExcelFilePath">[out_ExcelFilePath]</OutArgument>
-        <OutArgument x:TypeArguments="x:String" x:Key="out_TopHotelName">[out_TopHotelName]</OutArgument>
-        <OutArgument x:TypeArguments="x:Double" x:Key="out_TopHotelPrice">[out_TopHotelPrice]</OutArgument>
-        <OutArgument x:TypeArguments="x:String" x:Key="out_TopHotelAddress">[out_TopHotelAddress]</OutArgument>
-      </ui:InvokeWorkflowFile.Arguments>
-    </ui:InvokeWorkflowFile>
+    <If Condition="[Not in_SearchOnly AndAlso File.Exists(receiptPath)]" DisplayName="Resume archiving without regenerating sent documents" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_4">
+          <Assign DisplayName="Reuse the sent shortlist" sap2010:WorkflowViewState.IdRef="Assign_13">
+            <Assign.To><OutArgument x:TypeArguments="x:String">[out_ExcelFilePath]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:String">[Path.Combine(out_RequestFolderPath, File.ReadAllLines(receiptPath)(1))]</InArgument></Assign.Value>
+          </Assign>
+          <Assign DisplayName="Reuse the sent invoice" sap2010:WorkflowViewState.IdRef="Assign_14">
+            <Assign.To><OutArgument x:TypeArguments="x:String">[invoicePath]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:String">[Path.Combine(out_RequestFolderPath, File.ReadAllLines(receiptPath)(2))]</InArgument></Assign.Value>
+          </Assign>
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_5">
+          <Assign DisplayName="Read the queued check-in date">
+            <Assign.To><OutArgument x:TypeArguments="s:DateTime">[checkIn]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="s:DateTime">[DateTime.ParseExact(CStr(in_TransactionItem.SpecificContent("CheckIn")), "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)]</InArgument></Assign.Value>
+          </Assign>
+          <Assign DisplayName="Read the queued check-out date">
+            <Assign.To><OutArgument x:TypeArguments="s:DateTime">[checkOut]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="s:DateTime">[DateTime.ParseExact(CStr(in_TransactionItem.SpecificContent("CheckOut")), "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)]</InArgument></Assign.Value>
+          </Assign>
+          <Assign DisplayName="Read the queued traveller count">
+            <Assign.To><OutArgument x:TypeArguments="x:Int32">[travellers]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:Int32">[Convert.ToInt32(in_TransactionItem.SpecificContent("Travellers"), Globalization.CultureInfo.InvariantCulture)]</InArgument></Assign.Value>
+          </Assign>
+          <Assign DisplayName="Read the queued room count">
+            <Assign.To><OutArgument x:TypeArguments="x:Int32">[rooms]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:Int32">[Convert.ToInt32(in_TransactionItem.SpecificContent("Rooms"), Globalization.CultureInfo.InvariantCulture)]</InArgument></Assign.Value>
+          </Assign>
+          <If DisplayName="Check for an expired stay or excess rooms" Condition="[checkIn &lt; DateTime.Today OrElse rooms &gt; travellers]">
+            <If.Then>
+              <Sequence DisplayName="Reject invalid booking parameters">
+                <Throw DisplayName="Report the booking business exception" Exception="[New UiPath.Core.BusinessRuleException(&quot;[&quot; &amp; requestId &amp; &quot;] &quot; &amp; String.Join(&quot;; &quot;, New String() {If(checkIn &lt; DateTime.Today, &quot;Check-in must be today or later&quot;, Nothing), If(rooms &gt; travellers, &quot;Rooms cannot exceed travellers&quot;, Nothing)}.Where(Function(reason) reason IsNot Nothing)))]" />
+              </Sequence>
+            </If.Then>
+          </If>
+          <Assign DisplayName="Read and trim the queued destination">
+            <Assign.To><OutArgument x:TypeArguments="x:String">[destination]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:String">[Convert.ToString(in_TransactionItem.SpecificContent("Destination")).Trim()]</InArgument></Assign.Value>
+          </Assign>
+          <Assign DisplayName="Normalize known destination names">
+            <Assign.To><OutArgument x:TypeArguments="x:String">[destination]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:String">[If(String.Equals(destination, "Instanbul", StringComparison.OrdinalIgnoreCase), "Istanbul", If(String.Equals(destination, "Mecca", StringComparison.OrdinalIgnoreCase), "Makkah", destination))]</InArgument></Assign.Value>
+          </Assign>
+          <ui:InvokeWorkflowFile DisplayName="Search Booking.com for this request" WorkflowFileName="Workflows\SubmitBookingSearch.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="ui:UiElement" x:Key="in_BookingBrowser">[in_BookingBrowser]</InArgument>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[requestId]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_Destination">[destination]</InArgument>
+              <InArgument x:TypeArguments="s:DateTime" x:Key="in_CheckIn">[checkIn]</InArgument>
+              <InArgument x:TypeArguments="s:DateTime" x:Key="in_CheckOut">[checkOut]</InArgument>
+              <InArgument x:TypeArguments="x:Int32" x:Key="in_Travellers">[travellers]</InArgument>
+              <InArgument x:TypeArguments="x:Int32" x:Key="in_Rooms">[rooms]</InArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <Assign DisplayName="Read the queued selection criteria" sap2010:WorkflowViewState.IdRef="Assign_8">
+            <Assign.To><OutArgument x:TypeArguments="x:String">[criteria]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:String">[CStr(in_TransactionItem.SpecificContent("Criteria"))]</InArgument></Assign.Value>
+          </Assign>
+          <ui:InvokeWorkflowFile DisplayName="Extract the rated Booking candidates" WorkflowFileName="Workflows\ExtractCandidates.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="ui:UiElement" x:Key="in_BookingBrowser">[in_BookingBrowser]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[requestId]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_Criteria">[criteria]</InArgument>
+              <OutArgument x:TypeArguments="d:DataTable" x:Key="out_Candidates">[out_Candidates]</OutArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <ui:InvokeWorkflowFile DisplayName="Rank hotels, fetch addresses, and save the shortlist" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" WorkflowFileName="Workflows\ProcessHotelShortlist.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="d:DataTable" x:Key="in_dtHotels">[out_Candidates]</InArgument>
+              <InArgument x:TypeArguments="ui:UiElement" x:Key="in_BookingBrowser">[in_BookingBrowser]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_Criteria">[criteria]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[requestId]</InArgument>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+              <OutArgument x:TypeArguments="d:DataTable" x:Key="out_dtTopHotels">[out_dtTopHotels]</OutArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_RequestFolderPath">[out_RequestFolderPath]</OutArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_ExcelFilePath">[out_ExcelFilePath]</OutArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_TopHotelName">[out_TopHotelName]</OutArgument>
+              <OutArgument x:TypeArguments="x:Double" x:Key="out_TopHotelPrice">[out_TopHotelPrice]</OutArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_TopHotelAddress">[out_TopHotelAddress]</OutArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <If Condition="[Not in_SearchOnly]" DisplayName="Invoice the selected hotel" sap2010:WorkflowViewState.IdRef="If_3">
+            <If.Then>
+              <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                <ui:InvokeWorkflowFile DisplayName="Create the invoice for the first ranked hotel" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_4" WorkflowFileName="Workflows\CreateInvoice.xaml">
+                  <ui:InvokeWorkflowFile.Arguments>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_RequestID">[requestId]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_TravellerName">[travellerName]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_TravellerEmail">[travellerEmail]</InArgument>
+                    <InArgument x:TypeArguments="s:DateTime" x:Key="in_CheckIn">[checkIn]</InArgument>
+                    <InArgument x:TypeArguments="s:DateTime" x:Key="in_CheckOut">[checkOut]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_HotelName">[out_TopHotelName]</InArgument>
+                    <InArgument x:TypeArguments="x:Double" x:Key="in_HotelPrice">[out_TopHotelPrice]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_HotelAddress">[out_TopHotelAddress]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_OutputFolder">[out_RequestFolderPath]</InArgument>
+                    <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_InvoicePath">[invoicePath]</OutArgument>
+                  </ui:InvokeWorkflowFile.Arguments>
+                </ui:InvokeWorkflowFile>
+              </Sequence>
+            </If.Then>
+          </If>
+        </Sequence>
+      </If.Else>
+    </If>
+    <If Condition="[Not in_SearchOnly]" DisplayName="Complete email delivery before REFramework marks success" sap2010:WorkflowViewState.IdRef="If_4">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_7">
+          <ui:InvokeWorkflowFile DisplayName="Send both files and keep a copy in the request folder" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_5" WorkflowFileName="Workflows\SendSuccessEmail.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[requestId]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_TravellerName">[travellerName]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_TravellerEmail">[travellerEmail]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_ExcelFilePath">[out_ExcelFilePath]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_InvoicePath">[invoicePath]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_RequestFolderPath">[out_RequestFolderPath]</InArgument>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+        </Sequence>
+      </If.Then>
+    </If>
   </Sequence>
 </Activity>
