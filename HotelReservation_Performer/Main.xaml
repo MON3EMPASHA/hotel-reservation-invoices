@@ -451,6 +451,13 @@
                               </Sequence>
                             </TryCatch.Finally>
                           </TryCatch>
+                          <ui:InvokeWorkflowFile DisplayName="Notify the traveller of the recorded business failure" WorkflowFileName="Workflows\SendBusinessFailureEmail.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_30">
+                            <ui:InvokeWorkflowFile.Arguments>
+                              <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[TransactionItem]</InArgument>
+                              <InArgument x:TypeArguments="x:String" x:Key="in_Reason">[BusinessException.Message]</InArgument>
+                              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[Config]</InArgument>
+                            </ui:InvokeWorkflowFile.Arguments>
+                          </ui:InvokeWorkflowFile>
                         </Sequence>
                       </ActivityAction>
                     </Catch>

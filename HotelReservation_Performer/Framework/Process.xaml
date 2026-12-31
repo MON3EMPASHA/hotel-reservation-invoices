@@ -101,7 +101,7 @@
       <Variable x:TypeArguments="x:String" Name="travellerName" />
       <Variable x:TypeArguments="x:String" Name="travellerEmail" />
       <Variable x:TypeArguments="x:String" Name="invoicePath" />
-      <Variable x:TypeArguments="x:String" Name="receiptPath" />
+      <Variable x:TypeArguments="x:String" Name="mailBasePath" />
     </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
@@ -113,6 +113,16 @@
       <Assign.To><OutArgument x:TypeArguments="x:String">[requestId]</OutArgument></Assign.To>
       <Assign.Value><InArgument x:TypeArguments="x:String">[in_TransactionItem.Reference]</InArgument></Assign.Value>
     </Assign>
+    <ui:InvokeWorkflowFile DisplayName="Resolve outputs for this queue and request" WorkflowFileName="Workflows\ResolveRequestOutput.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_6">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[requestId]</InArgument>
+        <InArgument x:TypeArguments="x:Int64" x:Key="in_QueueDefinitionId">[in_TransactionItem.QueueDefinitionId]</InArgument>
+        <InArgument x:TypeArguments="x:Boolean" x:Key="in_UseExistingDelivery">[Not in_SearchOnly]</InArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_RequestFolderPath">[out_RequestFolderPath]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_MailBasePath">[mailBasePath]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
     <If Condition="[Not in_SearchOnly]" DisplayName="Read delivery details for a live transaction" sap2010:WorkflowViewState.IdRef="If_1">
       <If.Then>
         <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_3">
@@ -124,15 +134,7 @@
             <Assign.To><OutArgument x:TypeArguments="x:String">[travellerEmail]</OutArgument></Assign.To>
             <Assign.Value><InArgument x:TypeArguments="x:String">[CStr(in_TransactionItem.SpecificContent("Email")).Trim()]</InArgument></Assign.Value>
           </Assign>
-          <Assign DisplayName="Locate the original request folder" sap2010:WorkflowViewState.IdRef="Assign_11">
-            <Assign.To><OutArgument x:TypeArguments="x:String">[out_RequestFolderPath]</OutArgument></Assign.To>
-            <Assign.Value><InArgument x:TypeArguments="x:String">[Path.Combine(CStr(in_Config("OutputFolder")).Trim(), "Request No " &amp; requestId.Trim())]</InArgument></Assign.Value>
-          </Assign>
-          <Assign DisplayName="Locate any confirmed send for this request" sap2010:WorkflowViewState.IdRef="Assign_12">
-            <Assign.To><OutArgument x:TypeArguments="x:String">[receiptPath]</OutArgument></Assign.To>
-            <Assign.Value><InArgument x:TypeArguments="x:String">[Path.Combine(out_RequestFolderPath, "Success-" &amp; Uri.EscapeDataString(CStr(in_Config("OrchestratorQueueFolder"))) &amp; "+" &amp; Uri.EscapeDataString(CStr(in_Config("OrchestratorQueueName"))) &amp; "+" &amp; Uri.EscapeDataString(requestId)) &amp; ".sent"]</InArgument></Assign.Value>
-          </Assign>
-          <If Condition="[File.Exists(Path.ChangeExtension(receiptPath, &quot;.pending&quot;)) AndAlso Not File.Exists(receiptPath)]" DisplayName="Protect an uncertain SMTP result before regenerating files" sap2010:WorkflowViewState.IdRef="If_5">
+          <If Condition="[File.Exists(mailBasePath &amp; &quot;.pending&quot;) AndAlso Not File.Exists(mailBasePath &amp; &quot;.sent&quot;)]" DisplayName="Protect an uncertain SMTP result before regenerating files" sap2010:WorkflowViewState.IdRef="If_5">
             <If.Then>
               <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_8">
                 <Throw DisplayName="Require reconciliation before another send" sap2010:WorkflowViewState.IdRef="Throw_2" Exception="[New IOException(&quot;Check Sent Items for request &quot; &amp; requestId &amp; &quot; before retrying an unconfirmed delivery.&quot;)]" />
@@ -142,16 +144,12 @@
         </Sequence>
       </If.Then>
     </If>
-    <If Condition="[Not in_SearchOnly AndAlso File.Exists(receiptPath)]" DisplayName="Resume archiving without regenerating sent documents" sap2010:WorkflowViewState.IdRef="If_2">
+    <If Condition="[Not in_SearchOnly AndAlso File.Exists(mailBasePath &amp; &quot;.sent&quot;)]" DisplayName="Resume archiving without regenerating sent documents" sap2010:WorkflowViewState.IdRef="If_2">
       <If.Then>
         <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_4">
           <Assign DisplayName="Reuse the sent shortlist" sap2010:WorkflowViewState.IdRef="Assign_13">
             <Assign.To><OutArgument x:TypeArguments="x:String">[out_ExcelFilePath]</OutArgument></Assign.To>
-            <Assign.Value><InArgument x:TypeArguments="x:String">[Path.Combine(out_RequestFolderPath, File.ReadAllLines(receiptPath)(1))]</InArgument></Assign.Value>
-          </Assign>
-          <Assign DisplayName="Reuse the sent invoice" sap2010:WorkflowViewState.IdRef="Assign_14">
-            <Assign.To><OutArgument x:TypeArguments="x:String">[invoicePath]</OutArgument></Assign.To>
-            <Assign.Value><InArgument x:TypeArguments="x:String">[Path.Combine(out_RequestFolderPath, File.ReadAllLines(receiptPath)(2))]</InArgument></Assign.Value>
+            <Assign.Value><InArgument x:TypeArguments="x:String">[Path.Combine(out_RequestFolderPath, File.ReadAllLines(mailBasePath &amp; ".sent")(1))]</InArgument></Assign.Value>
           </Assign>
         </Sequence>
       </If.Then>
@@ -220,7 +218,7 @@
               <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[requestId]</InArgument>
               <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
               <OutArgument x:TypeArguments="d:DataTable" x:Key="out_dtTopHotels">[out_dtTopHotels]</OutArgument>
-              <OutArgument x:TypeArguments="x:String" x:Key="out_RequestFolderPath">[out_RequestFolderPath]</OutArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_RequestFolderPath">[out_RequestFolderPath]</InArgument>
               <OutArgument x:TypeArguments="x:String" x:Key="out_ExcelFilePath">[out_ExcelFilePath]</OutArgument>
               <OutArgument x:TypeArguments="x:String" x:Key="out_TopHotelName">[out_TopHotelName]</OutArgument>
               <OutArgument x:TypeArguments="x:Double" x:Key="out_TopHotelPrice">[out_TopHotelPrice]</OutArgument>
@@ -262,6 +260,7 @@
               <InArgument x:TypeArguments="x:String" x:Key="in_ExcelFilePath">[out_ExcelFilePath]</InArgument>
               <InArgument x:TypeArguments="x:String" x:Key="in_InvoicePath">[invoicePath]</InArgument>
               <InArgument x:TypeArguments="x:String" x:Key="in_RequestFolderPath">[out_RequestFolderPath]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_MailBasePath">[mailBasePath]</InArgument>
               <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
             </ui:InvokeWorkflowFile.Arguments>
           </ui:InvokeWorkflowFile>

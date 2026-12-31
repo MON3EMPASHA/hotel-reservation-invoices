@@ -13,6 +13,7 @@
     <x:Property Name="out_SkippedCount" Type="OutArgument(x:Int32)" />
     <x:Property Name="out_RankedCount" Type="OutArgument(x:Int32)" />
     <x:Property Name="in_BookingBrowser" Type="InArgument(ui:UiElement)" />
+    <x:Property Name="in_RequestFolderPath" Type="InArgument(x:String)" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
@@ -188,6 +189,7 @@
         <InArgument x:TypeArguments="sd:DataTable" x:Key="in_dtTopHotels">[out_dtTopHotels]</InArgument>
         <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[in_RequestId]</InArgument>
         <InArgument x:TypeArguments="x:String" x:Key="in_OutputBasePath">[outputBasePath]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_RequestFolderPath">[in_RequestFolderPath]</InArgument>
         <InArgument x:TypeArguments="x:String" x:Key="in_ExcelFileName">[excelFileName]</InArgument>
         <InArgument x:TypeArguments="x:String" x:Key="in_SheetName">[sheetName]</InArgument>
         <OutArgument x:TypeArguments="x:String" x:Key="out_RequestFolderPath">[out_RequestFolderPath]</OutArgument>

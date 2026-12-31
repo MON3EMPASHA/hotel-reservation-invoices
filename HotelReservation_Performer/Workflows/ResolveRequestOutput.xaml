@@ -1,0 +1,44 @@
+<Activity mc:Ignorable="sap2010" x:Class="ResolveRequestOutput" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_RequestId" Type="InArgument(x:String)" />
+    <x:Property Name="in_QueueDefinitionId" Type="InArgument(x:Int64)" />
+    <x:Property Name="in_UseExistingDelivery" Type="InArgument(x:Boolean)" />
+    <x:Property Name="out_RequestFolderPath" Type="OutArgument(x:String)" />
+    <x:Property Name="out_MailBasePath" Type="OutArgument(x:String)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic.Core</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Resolve the queue and request output folder" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <ui:InvokeCode Language="VBNet" DisplayName="Resolve an isolated output folder and existing delivery state" sap2010:WorkflowViewState.IdRef="InvokeCode_1" Code="Dim outputRoot = &quot;Output&quot;&#xA;If in_Config IsNot Nothing AndAlso in_Config.ContainsKey(&quot;OutputFolder&quot;) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(in_Config(&quot;OutputFolder&quot;))) Then&#xA;    outputRoot = Convert.ToString(in_Config(&quot;OutputFolder&quot;)).Trim()&#xA;End If&#xA;outputRoot = Path.GetFullPath(outputRoot)&#xA;&#xA;Dim requestFolder = &quot;Request No &quot; &amp; Uri.EscapeDataString(in_RequestId.Trim())&#xA;out_RequestFolderPath = Path.Combine(outputRoot, requestFolder)&#xA;out_MailBasePath = Path.Combine(out_RequestFolderPath, &quot;SuccessEmail&quot;)&#xA;&#xA;If in_Config Is Nothing OrElse Not in_Config.ContainsKey(&quot;OrchestratorQueueName&quot;) Then Return&#xA;&#xA;Dim queueName = Uri.EscapeDataString(CStr(in_Config(&quot;OrchestratorQueueName&quot;)))&#xA;Dim folderName = Uri.EscapeDataString(CStr(in_Config(&quot;OrchestratorQueueFolder&quot;)))&#xA;Dim queueFolder = &quot;Queue-&quot; &amp; folderName &amp; &quot;+&quot; &amp; queueName &amp; &quot;-&quot; &amp; in_QueueDefinitionId.ToString(CultureInfo.InvariantCulture)&#xA;out_RequestFolderPath = Path.Combine(outputRoot, queueFolder, requestFolder)&#xA;out_MailBasePath = Path.Combine(out_RequestFolderPath, &quot;SuccessEmail&quot;)&#xA;&#xA;' Flat receipts predate queue IDs. Reuse them only for an explicitly designated migration.&#xA;If Not in_UseExistingDelivery OrElse in_QueueDefinitionId &lt;= 0 OrElse Not in_Config.ContainsKey(&quot;LegacyOutputQueueDefinitionId&quot;) Then Return&#xA;&#xA;Dim legacyQueueId As Long&#xA;If Not Long.TryParse(Convert.ToString(in_Config(&quot;LegacyOutputQueueDefinitionId&quot;), CultureInfo.InvariantCulture), NumberStyles.Integer, CultureInfo.InvariantCulture, legacyQueueId) OrElse legacyQueueId &lt;= 0 Then&#xA;    Throw New ArgumentException(&quot;LegacyOutputQueueDefinitionId must be the positive numeric ID of the queue being migrated.&quot;)&#xA;End If&#xA;If legacyQueueId &lt;&gt; in_QueueDefinitionId OrElse File.Exists(out_MailBasePath &amp; &quot;.sent&quot;) OrElse File.Exists(out_MailBasePath &amp; &quot;.pending&quot;) Then Return&#xA;&#xA;Dim legacyRequestFolder = Path.Combine(outputRoot, &quot;Request No &quot; &amp; in_RequestId.Trim())&#xA;Dim legacyMailBase = Path.Combine(legacyRequestFolder, &quot;Success-&quot; &amp; folderName &amp; &quot;+&quot; &amp; queueName &amp; &quot;+&quot; &amp; Uri.EscapeDataString(in_RequestId))&#xA;If File.Exists(legacyMailBase &amp; &quot;.sent&quot;) OrElse File.Exists(legacyMailBase &amp; &quot;.pending&quot;) Then&#xA;    out_RequestFolderPath = legacyRequestFolder&#xA;    out_MailBasePath = legacyMailBase&#xA;End If">
+      <ui:InvokeCode.Arguments>
+        <scg:Dictionary x:TypeArguments="x:String, Argument">
+          <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+          <InArgument x:TypeArguments="x:String" x:Key="in_RequestId">[in_RequestId]</InArgument>
+          <InArgument x:TypeArguments="x:Int64" x:Key="in_QueueDefinitionId">[in_QueueDefinitionId]</InArgument>
+          <InArgument x:TypeArguments="x:Boolean" x:Key="in_UseExistingDelivery">[in_UseExistingDelivery]</InArgument>
+          <OutArgument x:TypeArguments="x:String" x:Key="out_RequestFolderPath">[out_RequestFolderPath]</OutArgument>
+          <OutArgument x:TypeArguments="x:String" x:Key="out_MailBasePath">[out_MailBasePath]</OutArgument>
+        </scg:Dictionary>
+      </ui:InvokeCode.Arguments>
+    </ui:InvokeCode>
+  </Sequence>
+</Activity>

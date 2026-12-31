@@ -10,6 +10,7 @@
     <x:Property Name="out_TopHotelName" Type="OutArgument(x:String)" />
     <x:Property Name="out_TopHotelPrice" Type="OutArgument(x:Double)" />
     <x:Property Name="out_TopHotelAddress" Type="OutArgument(x:String)" />
+    <x:Property Name="in_RequestFolderPath" Type="InArgument(x:String)" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
@@ -136,7 +137,7 @@
         <OutArgument x:TypeArguments="x:String">[out_RequestFolderPath]</OutArgument>
       </Assign.To>
       <Assign.Value>
-        <InArgument x:TypeArguments="x:String">[System.IO.Path.Combine(If(String.IsNullOrWhiteSpace(in_OutputBasePath), "Output", in_OutputBasePath.Trim()), "Request No " + in_RequestId.Trim())]</InArgument>
+        <InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(in_RequestFolderPath), System.IO.Path.Combine(If(String.IsNullOrWhiteSpace(in_OutputBasePath), "Output", in_OutputBasePath.Trim()), "Request No " + in_RequestId.Trim()), in_RequestFolderPath)]</InArgument>
       </Assign.Value>
     </Assign>
     <Assign DisplayName="Build Excel File Path" sap:VirtualizedContainerService.HintSize="449.6,174.4" sap2010:WorkflowViewState.IdRef="Assign_2">
