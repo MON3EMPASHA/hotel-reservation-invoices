@@ -214,13 +214,15 @@
                       </uix:NClick>
                     </Sequence>
                   </uix:NCheckState.IfExists>
-                  <uix:NCheckState.IfNotExists>
-                    <Throw Exception="[New UiPath.Core.BusinessRuleException(&quot;[&quot; &amp; in_RequestId &amp; &quot;] Booking.com did not find a matching destination for &quot; &amp; in_Destination &amp; &quot;.&quot;)]" sap:VirtualizedContainerService.HintSize="649.6,90.4" sap2010:WorkflowViewState.IdRef="Throw_5" />
-                  </uix:NCheckState.IfNotExists>
                   <uix:NCheckState.Target>
                     <uix:TargetAnchorable DesignTimeRectangle="0, 0, 0, 0" FullSelectorArgument="[suggestionSelector]" Guid="2b5673e5-a7f7-4365-9966-34d3b9c87b39" InformativeScreenshot="1e1cc96838b39e74edaceef980a56fa1.png" ScopeSelectorArgument="&lt;html app='chrome.exe' url='https://www.booking.com/*' /&gt;" SearchSteps="Selector" Version="V4" />
                   </uix:NCheckState.Target>
                 </uix:NCheckState>
+                <If Condition="[String.IsNullOrWhiteSpace(suggestedDestination)]" DisplayName="Stop when Booking has no matching destination" sap2010:WorkflowViewState.IdRef="If_MissingDestinationSuggestion">
+                  <If.Then>
+                    <Throw DisplayName="Report destination not found" Exception="[New UiPath.Core.BusinessRuleException(&quot;[&quot; &amp; in_RequestId &amp; &quot;] Booking.com did not find a matching destination for &quot; &amp; in_Destination &amp; &quot;.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_5" />
+                  </If.Then>
+                </If>
                 <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="Select check-in and check-out" sap:VirtualizedContainerService.HintSize="777.6,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Workflows\SelectStayDates.xaml">
                   <ui:InvokeWorkflowFile.Arguments>
                     <InArgument x:TypeArguments="ui:UiElement" x:Key="in_BookingBrowser">[in_BookingBrowser]</InArgument>
